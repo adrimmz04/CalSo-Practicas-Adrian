@@ -1,0 +1,78 @@
+name: P4 - Maven, JUnit, Cucumber, JaCoCo y SonarQube
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'P4/**'
+      - '.github/workflows/p4-ci-sonar.yml'
+  pull_request:
+    paths:
+      - 'P4/**'
+      - '.github/workflows/p4-ci-sonar.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: JUnit, Cucumber y JaCoCo
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: P4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          cache-dependency-path: P4/pom.xml
+      - name: Maven - compilar, JUnit, Cucumber y JaCoCo
+        run: mvn --batch-mode --no-transfer-progress clean verify
+      - name: Publicar evidencias de prueba
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p4-test-reports
+          path: |
+            P4/target/surefire-reports/
+            P4/target/site/jacoco/
+            P4/target/jacoco.exec
+          if-no-files-found: warn
+
+  sonarqube:
+    name: SonarQube CalSo
+    needs: test
+    # En pull requests no se exponen secretos; el análisis se hace al integrar en main.
+    # Se omite si todavía no está definida la variable SONAR_PROJECT_KEY_P4 del repositorio.
+    if: github.event_name != 'pull_request' && vars.SONAR_PROJECT_KEY_P4 != ''
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: P4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          cache-dependency-path: P4/pom.xml
+      - name: Maven - verificar y enviar el análisis a SonarQube
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+          SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY_P4 }}
+        run: |
+          mvn --batch-mode --no-transfer-progress clean verify
+          mvn --batch-mode --no-transfer-progress org.sonarsource.scanner.maven:sonar-maven-plugin:5.1.0.4751:sonar \
+            -Dsonar.host.url="$SONAR_HOST_URL" \
+            -Dsonar.projectKey="$SONAR_PROJECT_KEY" \
+            -Dsonar.token="$SONAR_TOKEN" \
+            -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml \
+            -Dsonar.qualitygate.wait=true

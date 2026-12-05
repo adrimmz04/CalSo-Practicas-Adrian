@@ -1,0 +1,5 @@
+# Maven / Eclipse (P4)
+target/
+.project
+.classpath
+.settings/
