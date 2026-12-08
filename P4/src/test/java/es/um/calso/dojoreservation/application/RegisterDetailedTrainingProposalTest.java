@@ -130,6 +130,42 @@ class RegisterDetailedTrainingProposalTest {
         assertRejectedAndNotStored(result, RejectionReason.INVALID_EXERCISE_DURATION, "PROP-ORD-2");
     }
 
+    // CA-02.1c punto 5: la intensidad se comprueba antes que las armas
+    @Test
+    void testGivenHighIntensityAndUnavailableWeaponWhenRegisterThenIntensityNotAllowedComesFirst() {
+        List<Exercise> exercises = List.of(
+                new TechnicalExercise("Nunchaku basic forms", 25, Set.of(new Weapon("NUNCHAKU"))),
+                new PhysicalExercise("High-intensity interval", 20, Intensity.HIGH));
+
+        RegistrationResult result = useCase.registerDetailed("DOJO-01", "SES-001", "PROP-ORD-3", 45, exercises);
+
+        assertRejectedAndNotStored(result, RejectionReason.INTENSITY_NOT_ALLOWED, "PROP-ORD-3");
+    }
+
+    // CA-02.1c: las reglas de estructura (1-4) van antes que las restricciones (5)
+    @Test
+    void testGivenWrongSumAndHighIntensityWhenRegisterThenMismatchComesFirst() {
+        List<Exercise> exercises = List.of(
+                new TechnicalExercise("Basic BO movements", 25, Set.of(new Weapon("BO"))),
+                new PhysicalExercise("High-intensity interval", 20, Intensity.HIGH));
+
+        RegistrationResult result = useCase.registerDetailed("DOJO-01", "SES-001", "PROP-ORD-4", 50, exercises);
+
+        assertRejectedAndNotStored(result, RejectionReason.EXERCISE_DURATION_MISMATCH, "PROP-ORD-4");
+    }
+
+    // CA-02.2: un ejercicio técnico sin armas requeridas se admite
+    @Test
+    void testGivenTechnicalExerciseWithoutRequiredWeaponsWhenRegisterThenAccepted() {
+        List<Exercise> exercises = List.of(new TechnicalExercise("Footwork and stances", 45, Set.of()));
+
+        RegistrationResult result = useCase.registerDetailed("DOJO-01", "SES-001", "PROP-TEC-NONE", 45, exercises);
+
+        assertAll(
+                () -> assertTrue(result.isAccepted()),
+                () -> assertEquals(exercises, proposals.findById("PROP-TEC-NONE").orElseThrow().exercises()));
+    }
+
     private void assertRejectedAndNotStored(RegistrationResult result, RejectionReason reason, String proposalId) {
         assertAll(
                 () -> assertFalse(result.isAccepted()),
