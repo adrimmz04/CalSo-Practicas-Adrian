@@ -86,6 +86,16 @@ class RegisterDetailedTrainingProposalTest {
         assertRejectedAndNotStored(result, RejectionReason.EXERCISE_DURATION_MISMATCH, "PROP-MIX-005B");
     }
 
+    // BDD-05
+    @Test
+    void testGivenBeginnerSessionWhenPhysicalExerciseIsHighIntensityThenRejectedWithIntensityNotAllowed() {
+        List<Exercise> exercises = List.of(new PhysicalExercise("High-intensity interval", 45, Intensity.HIGH));
+
+        RegistrationResult result = useCase.registerDetailed("DOJO-01", "SES-001", "PROP-FIS-005", 45, exercises);
+
+        assertRejectedAndNotStored(result, RejectionReason.INTENSITY_NOT_ALLOWED, "PROP-FIS-005");
+    }
+
     // CA-02.1c: ante varias infracciones de los puntos 1-4 se comunica la primera de la secuencia
     @ParameterizedTest(name = "lista vacía con duración declarada {0} -> {1}")
     @CsvSource({"75, PROPOSAL_EXCEEDS_AVAILABLE_DURATION", "0, INVALID_PROPOSAL_DURATION"})
