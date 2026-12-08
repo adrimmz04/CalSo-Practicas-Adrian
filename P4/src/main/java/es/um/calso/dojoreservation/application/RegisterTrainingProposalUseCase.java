@@ -1,6 +1,7 @@
 package es.um.calso.dojoreservation.application;
 
 import java.util.Objects;
+import java.util.Optional;
 
 import es.um.calso.dojoreservation.domain.model.RejectionReason;
 import es.um.calso.dojoreservation.domain.model.TrainingProposal;
@@ -24,21 +25,21 @@ public class RegisterTrainingProposalUseCase {
     }
 
     /**
-     * Registra la propuesta si su duración es positiva y cabe en la sesión programada.
-     * Las propuestas rechazadas no se guardan.
+     * Registra la propuesta si la sesión programada la admite. La regla de admisión
+     * pertenece al dominio ({@link TrainingProposal#rejectionReasonFor}); el caso de uso
+     * solo localiza la sesión, traduce el veredicto y guarda las propuestas aceptadas.
      */
     public RegistrationResult register(String dojoId, String sessionId, String proposalId, int durationMinutes) {
         TrainingSession session = dojoRepository.findById(dojoId)
                 .orElseThrow()
                 .findSessionById(sessionId)
                 .orElseThrow();
-        if (durationMinutes <= 0) {
-            return RegistrationResult.rejected(RejectionReason.INVALID_PROPOSAL_DURATION);
+        TrainingProposal proposal = new TrainingProposal(proposalId, dojoId, sessionId, durationMinutes);
+        Optional<RejectionReason> rejectionReason = proposal.rejectionReasonFor(session);
+        if (rejectionReason.isPresent()) {
+            return RegistrationResult.rejected(rejectionReason.get());
         }
-        if (durationMinutes > session.maximumDurationMinutes()) {
-            return RegistrationResult.rejected(RejectionReason.PROPOSAL_EXCEEDS_AVAILABLE_DURATION);
-        }
-        proposalRepository.save(new TrainingProposal(proposalId, dojoId, sessionId, durationMinutes));
+        proposalRepository.save(proposal);
         return RegistrationResult.accepted();
     }
 }
