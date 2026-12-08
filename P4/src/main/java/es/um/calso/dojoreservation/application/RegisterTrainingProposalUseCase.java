@@ -23,20 +23,11 @@ public class RegisterTrainingProposalUseCase {
         this.proposalRepository = Objects.requireNonNull(proposalRepository, "Proposal repository is required");
     }
 
-    public boolean register(String dojoId, String sessionId, String proposalId, int durationMinutes) {
-        TrainingSession session = dojoRepository.findById(dojoId)
-                .orElseThrow()
-                .findSessionById(sessionId)
-                .orElseThrow();
-        boolean accepted = durationMinutes > 0 && durationMinutes <= session.maximumDurationMinutes();
-        if (accepted) {
-            proposalRepository.save(new TrainingProposal(proposalId, dojoId, sessionId, durationMinutes));
-        }
-        return accepted;
-    }
-
-    public RegistrationResult registerWithOutcome(String dojoId, String sessionId, String proposalId,
-                                                  int durationMinutes) {
+    /**
+     * Registra la propuesta si su duración es positiva y cabe en la sesión programada.
+     * Las propuestas rechazadas no se guardan.
+     */
+    public RegistrationResult register(String dojoId, String sessionId, String proposalId, int durationMinutes) {
         TrainingSession session = dojoRepository.findById(dojoId)
                 .orElseThrow()
                 .findSessionById(sessionId)

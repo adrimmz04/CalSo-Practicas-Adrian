@@ -31,9 +31,9 @@ class RegisterTrainingProposalUseCaseTest {
     // BDD-01a
     @Test
     void testGivenScheduledSessionOf60MinutesWhenRegister45MinuteProposalThenAccepted() {
-        boolean accepted = useCase.register("DOJO-01", "SES-001", "PROP-001", 45);
+        RegistrationResult result = useCase.register("DOJO-01", "SES-001", "PROP-001", 45);
 
-        assertTrue(accepted);
+        assertTrue(result.isAccepted());
     }
 
     // BDD-01a
@@ -53,10 +53,10 @@ class RegisterTrainingProposalUseCaseTest {
     // BDD-03
     @Test
     void testGivenScheduledSessionOf60MinutesWhenRegisterZeroMinuteProposalThenRejectedAndNotStored() {
-        boolean accepted = useCase.register("DOJO-01", "SES-001", "PROP-003", 0);
+        RegistrationResult result = useCase.register("DOJO-01", "SES-001", "PROP-003", 0);
 
         assertAll(
-                () -> assertFalse(accepted),
+                () -> assertFalse(result.isAccepted()),
                 () -> assertTrue(proposals.findById("PROP-003").isEmpty()));
     }
 
@@ -65,17 +65,17 @@ class RegisterTrainingProposalUseCaseTest {
     @CsvSource({"PROP-002, 75", "PROP-007, 61"})
     void testGivenScheduledSessionOf60MinutesWhenRegisterLongerProposalThenRejectedAndNotStored(
             String proposalId, int minutes) {
-        boolean accepted = useCase.register("DOJO-01", "SES-001", proposalId, minutes);
+        RegistrationResult result = useCase.register("DOJO-01", "SES-001", proposalId, minutes);
 
         assertAll(
-                () -> assertFalse(accepted),
+                () -> assertFalse(result.isAccepted()),
                 () -> assertTrue(proposals.findById(proposalId).isEmpty()));
     }
 
     // BDD-03: el rechazo debe comunicar su motivo
     @Test
     void testGivenScheduledSessionOf60MinutesWhenRegisterZeroMinuteProposalThenRejectedWithInvalidProposalDuration() {
-        RegistrationResult result = useCase.registerWithOutcome("DOJO-01", "SES-001", "PROP-003", 0);
+        RegistrationResult result = useCase.register("DOJO-01", "SES-001", "PROP-003", 0);
 
         assertAll(
                 () -> assertFalse(result.isAccepted()),
@@ -86,7 +86,7 @@ class RegisterTrainingProposalUseCaseTest {
     // BDD-02: el rechazo debe comunicar su motivo
     @Test
     void testGivenScheduledSessionOf60MinutesWhenRegister75MinuteProposalThenRejectedWithExceedsAvailableDuration() {
-        RegistrationResult result = useCase.registerWithOutcome("DOJO-01", "SES-001", "PROP-002", 75);
+        RegistrationResult result = useCase.register("DOJO-01", "SES-001", "PROP-002", 75);
 
         assertAll(
                 () -> assertFalse(result.isAccepted()),

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import es.um.calso.dojoreservation.application.RegisterTrainingProposalUseCase;
+import es.um.calso.dojoreservation.application.RegistrationResult;
 import es.um.calso.dojoreservation.domain.model.TrainingProposal;
 import es.um.calso.dojoreservation.domain.port.DojoRepository;
 import es.um.calso.dojoreservation.infrastructure.persistence.InMemoryDojoRepository;
@@ -27,7 +28,7 @@ public class RegisterProposalSteps {
     private final RegisterTrainingProposalUseCase useCase = new RegisterTrainingProposalUseCase(dojos, proposals);
 
     private String selectedDojoId;
-    private boolean accepted;
+    private RegistrationResult result;
 
     @Given("dojo {string} has the scheduled session {string}")
     public void dojoHasTheScheduledSession(String dojoId, String sessionId) {
@@ -38,12 +39,12 @@ public class RegisterProposalSteps {
 
     @When("the sensei registers proposal {string} of {int} minutes for session {string}")
     public void theSenseiRegistersProposal(String proposalId, int minutes, String sessionId) {
-        accepted = useCase.register(selectedDojoId, sessionId, proposalId, minutes);
+        result = useCase.register(selectedDojoId, sessionId, proposalId, minutes);
     }
 
     @Then("the proposal is accepted")
     public void theProposalIsAccepted() {
-        assertTrue(accepted);
+        assertTrue(result.isAccepted());
     }
 
     @Then("proposal {string} can be retrieved with {int} minutes for dojo {string} and session {string}")
