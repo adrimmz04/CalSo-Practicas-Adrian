@@ -2,18 +2,18 @@ package es.um.calso.dojoreservation.application;
 
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 
 import es.um.calso.dojoreservation.domain.model.Exercise;
-import es.um.calso.dojoreservation.domain.model.RejectionReason;
 import es.um.calso.dojoreservation.domain.model.TrainingProposal;
 import es.um.calso.dojoreservation.domain.model.TrainingSession;
 import es.um.calso.dojoreservation.domain.port.DojoRepository;
 import es.um.calso.dojoreservation.domain.port.TrainingProposalRepository;
 
 /**
- * Caso de uso HU-01: registrar una propuesta para una sesión ya programada.
+ * Caso de uso HU-01 y HU-02: registrar una propuesta para una sesión ya programada.
  * El dojo se consulta en el catálogo y la sesión se localiza dentro de ese dojo.
+ * Las reglas de admisión pertenecen al dominio ({@link TrainingProposal}); el caso de uso
+ * solo localiza la sesión, traduce el veredicto y guarda las propuestas aceptadas.
  */
 public class RegisterTrainingProposalUseCase {
 
@@ -27,38 +27,36 @@ public class RegisterTrainingProposalUseCase {
     }
 
     /**
-     * Registra la propuesta si la sesión programada la admite. La regla de admisión
-     * pertenece al dominio ({@link TrainingProposal#rejectionReasonFor}); el caso de uso
-     * solo localiza la sesión, traduce el veredicto y guarda las propuestas aceptadas.
+     * Registra una propuesta básica, sin ejercicios especificados (HU-01).
      */
     public RegistrationResult register(String dojoId, String sessionId, String proposalId, int durationMinutes) {
-        TrainingSession session = dojoRepository.findById(dojoId)
-                .orElseThrow()
-                .findSessionById(sessionId)
-                .orElseThrow();
+        TrainingSession session = scheduledSession(dojoId, sessionId);
         TrainingProposal proposal = new TrainingProposal(proposalId, dojoId, sessionId, durationMinutes);
-        Optional<RejectionReason> rejectionReason = proposal.rejectionReasonFor(session);
-        if (rejectionReason.isPresent()) {
-            return RegistrationResult.rejected(rejectionReason.get());
-        }
-        proposalRepository.save(proposal);
-        return RegistrationResult.accepted();
+        return proposal.rejectionReasonFor(session)
+                .map(RegistrationResult::rejected)
+                .orElseGet(() -> accept(proposal));
     }
 
     /**
-     * Registra una propuesta detallada, con su lista de ejercicios.
+     * Registra una propuesta detallada, con su lista de ejercicios (HU-02).
      */
     public RegistrationResult registerDetailed(String dojoId, String sessionId, String proposalId,
                                                int durationMinutes, List<Exercise> exercises) {
-        TrainingSession session = dojoRepository.findById(dojoId)
+        TrainingSession session = scheduledSession(dojoId, sessionId);
+        TrainingProposal proposal = new TrainingProposal(proposalId, dojoId, sessionId, durationMinutes, exercises);
+        return proposal.rejectionReasonFor(session)
+                .map(RegistrationResult::rejected)
+                .orElseGet(() -> accept(proposal));
+    }
+
+    private TrainingSession scheduledSession(String dojoId, String sessionId) {
+        return dojoRepository.findById(dojoId)
                 .orElseThrow()
                 .findSessionById(sessionId)
                 .orElseThrow();
-        TrainingProposal proposal = new TrainingProposal(proposalId, dojoId, sessionId, durationMinutes, exercises);
-        Optional<RejectionReason> rejectionReason = proposal.rejectionReasonFor(session);
-        if (rejectionReason.isPresent()) {
-            return RegistrationResult.rejected(rejectionReason.get());
-        }
+    }
+
+    private RegistrationResult accept(TrainingProposal proposal) {
         proposalRepository.save(proposal);
         return RegistrationResult.accepted();
     }
