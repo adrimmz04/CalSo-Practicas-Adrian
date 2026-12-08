@@ -6,8 +6,15 @@ public enum Intensity {
     MEDIUM,
     HIGH;
 
-    /** Indica si esta intensidad está permitida para el nivel de la sesión. */
+    /**
+     * Indica si esta intensidad está permitida para el nivel de la sesión (CA-02.3):
+     * BEGINNER admite LOW; INTERMEDIATE, LOW y MEDIUM; ADVANCED, todas.
+     */
     public boolean isAllowedFor(TrainingLevel level) {
-        return this == LOW || level != TrainingLevel.BEGINNER;
+        return switch (level) {
+            case BEGINNER -> this == LOW;
+            case INTERMEDIATE -> this != HIGH;
+            case ADVANCED -> true;
+        };
     }
 }
