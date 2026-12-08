@@ -27,13 +27,12 @@ import es.um.calso.dojoreservation.domain.port.DojoRepository;
 import es.um.calso.dojoreservation.infrastructure.persistence.InMemoryDojoRepository;
 import es.um.calso.dojoreservation.infrastructure.persistence.InMemoryTrainingProposalRepository;
 import io.cucumber.datatable.DataTable;
-import io.cucumber.java.PendingException;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 
 /**
- * Pasos de aceptación de HU-01. Solo traducen el escenario a llamadas al caso de uso
+ * Pasos de aceptación de HU-01 y HU-02. Solo traducen el escenario a llamadas al caso de uso
  * y comprueban el resultado; no contienen reglas de negocio.
  * Cucumber crea una instancia nueva por escenario, así que cada escenario parte de un
  * repositorio de propuestas vacío.
@@ -106,7 +105,8 @@ public class RegisterProposalSteps {
 
     @Given("dojo {string} does not have the weapon {string}")
     public void dojoDoesNotHaveTheWeapon(String dojoId, String weapon) {
-        throw new PendingException("Check that the dojo does not have the weapon");
+        assertFalse(catalogDojo(dojoId).weapons().contains(new Weapon(weapon)),
+                "Dojo " + dojoId + " must not have " + weapon);
     }
 
     @When("the sensei registers proposal {string} of {int} minutes for session {string} with the exercises:")
