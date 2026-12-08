@@ -5,17 +5,29 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import es.um.calso.dojoreservation.application.RegisterTrainingProposalUseCase;
 import es.um.calso.dojoreservation.application.RegistrationResult;
+import es.um.calso.dojoreservation.domain.model.Dojo;
+import es.um.calso.dojoreservation.domain.model.Exercise;
+import es.um.calso.dojoreservation.domain.model.Intensity;
+import es.um.calso.dojoreservation.domain.model.PhysicalExercise;
 import es.um.calso.dojoreservation.domain.model.RejectionReason;
+import es.um.calso.dojoreservation.domain.model.TechnicalExercise;
+import es.um.calso.dojoreservation.domain.model.TrainingLevel;
 import es.um.calso.dojoreservation.domain.model.TrainingProposal;
+import es.um.calso.dojoreservation.domain.model.TrainingSession;
+import es.um.calso.dojoreservation.domain.model.Weapon;
 import es.um.calso.dojoreservation.domain.port.DojoRepository;
 import es.um.calso.dojoreservation.infrastructure.persistence.InMemoryDojoRepository;
 import es.um.calso.dojoreservation.infrastructure.persistence.InMemoryTrainingProposalRepository;
 import io.cucumber.datatable.DataTable;
-import io.cucumber.java.PendingException;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -80,22 +92,58 @@ public class RegisterProposalSteps {
 
     @Given("session {string} of dojo {string} is for level {string} with a maximum of {int} minutes")
     public void sessionIsForLevelWithMaximum(String sessionId, String dojoId, String level, int maximumMinutes) {
-        throw new PendingException("Check the level and the maximum duration of the session in the catalog");
+        TrainingSession session = catalogDojo(dojoId).findSessionById(sessionId).orElseThrow();
+        assertAll(
+                () -> assertEquals(TrainingLevel.valueOf(level), session.level()),
+                () -> assertEquals(maximumMinutes, session.maximumDurationMinutes()));
     }
 
     @Given("dojo {string} has the weapon {string}")
     public void dojoHasTheWeapon(String dojoId, String weapon) {
-        throw new PendingException("Check that the dojo has the weapon");
+        assertTrue(catalogDojo(dojoId).weapons().contains(new Weapon(weapon)),
+                "Dojo " + dojoId + " must have " + weapon);
     }
 
     @When("the sensei registers proposal {string} of {int} minutes for session {string} with the exercises:")
     public void theSenseiRegistersProposalWithTheExercises(String proposalId, int minutes, String sessionId,
                                                            DataTable exercises) {
-        throw new PendingException("Register the detailed proposal through the use case");
+        List<Exercise> content = exercises.asMaps().stream().map(RegisterProposalSteps::toExercise).toList();
+        result = useCase.registerDetailed(selectedDojoId, sessionId, proposalId, minutes, content);
     }
 
     @Then("proposal {string} has the exercises:")
     public void proposalHasTheExercises(String proposalId, DataTable exercises) {
-        throw new PendingException("Check the exercises of the stored proposal");
+        List<String> expected = exercises.asMaps().stream()
+                .map(row -> row.get("type") + " " + row.get("minutes"))
+                .toList();
+        List<String> stored = proposals.findById(proposalId).orElseThrow().exercises().stream()
+                .map(exercise -> typeOf(exercise) + " " + exercise.durationMinutes())
+                .toList();
+        assertEquals(expected, stored);
+    }
+
+    private Dojo catalogDojo(String dojoId) {
+        return dojos.findById(dojoId).orElseThrow();
+    }
+
+    /** Traduce una fila de la tabla Gherkin (type, description, minutes, weapons, intensity) a un ejercicio. */
+    private static Exercise toExercise(Map<String, String> row) {
+        String description = row.get("description");
+        int minutes = Integer.parseInt(row.get("minutes"));
+        if ("TECHNICAL".equals(row.get("type"))) {
+            return new TechnicalExercise(description, minutes, weaponsOf(row.get("weapons")));
+        }
+        return new PhysicalExercise(description, minutes, Intensity.valueOf(row.get("intensity")));
+    }
+
+    private static Set<Weapon> weaponsOf(String names) {
+        if (names == null || names.isBlank()) {
+            return Set.of();
+        }
+        return Arrays.stream(names.split(",")).map(String::trim).map(Weapon::new).collect(Collectors.toSet());
+    }
+
+    private static String typeOf(Exercise exercise) {
+        return exercise instanceof TechnicalExercise ? "TECHNICAL" : "PHYSICAL";
     }
 }
