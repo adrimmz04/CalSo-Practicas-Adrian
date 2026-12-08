@@ -10,6 +10,8 @@ import java.util.Optional;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import es.um.calso.dojoreservation.domain.model.Exercise;
 import es.um.calso.dojoreservation.domain.model.Intensity;
@@ -56,6 +58,20 @@ class RegisterDetailedTrainingProposalTest {
         RegistrationResult result = useCase.registerDetailed("DOJO-01", "SES-001", "PROP-MIX-005C", 45, List.of());
 
         assertRejectedAndNotStored(result, RejectionReason.EXERCISES_REQUIRED, "PROP-MIX-005C");
+    }
+
+    // BDD-05d (0 minutos, suma 0 + 45 = 45) y su equivalente negativo (-5 + 50 = 45), exigido solo en JUnit
+    @ParameterizedTest(name = "técnico de {0} min + físico de {1} min")
+    @CsvSource({"0, 45", "-5, 50"})
+    void testGivenBeginnerSessionOf60MinutesWhenAnExerciseHasNonPositiveDurationThenRejectedWithInvalidExerciseDuration(
+            int technicalMinutes, int physicalMinutes) {
+        List<Exercise> exercises = List.of(
+                new TechnicalExercise("Basic BO movements", technicalMinutes, Set.of(new Weapon("BO"))),
+                new PhysicalExercise("Low-intensity mobility", physicalMinutes, Intensity.LOW));
+
+        RegistrationResult result = useCase.registerDetailed("DOJO-01", "SES-001", "PROP-MIX-005D", 45, exercises);
+
+        assertRejectedAndNotStored(result, RejectionReason.INVALID_EXERCISE_DURATION, "PROP-MIX-005D");
     }
 
     private void assertRejectedAndNotStored(RegistrationResult result, RejectionReason reason, String proposalId) {
