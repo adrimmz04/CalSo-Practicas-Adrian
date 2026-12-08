@@ -74,6 +74,18 @@ class RegisterDetailedTrainingProposalTest {
         assertRejectedAndNotStored(result, RejectionReason.INVALID_EXERCISE_DURATION, "PROP-MIX-005D");
     }
 
+    // BDD-05b
+    @Test
+    void testGivenBeginnerSessionOf60MinutesWhenExercisesAddUpTo45ButProposalDeclares50ThenRejectedWithMismatch() {
+        List<Exercise> exercises = List.of(
+                new TechnicalExercise("Basic BO movements", 25, Set.of(new Weapon("BO"))),
+                new PhysicalExercise("Low-intensity mobility", 20, Intensity.LOW));
+
+        RegistrationResult result = useCase.registerDetailed("DOJO-01", "SES-001", "PROP-MIX-005B", 50, exercises);
+
+        assertRejectedAndNotStored(result, RejectionReason.EXERCISE_DURATION_MISMATCH, "PROP-MIX-005B");
+    }
+
     private void assertRejectedAndNotStored(RegistrationResult result, RejectionReason reason, String proposalId) {
         assertAll(
                 () -> assertFalse(result.isAccepted()),
