@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import es.um.calso.dojoreservation.domain.model.TrainingProposal;
 import es.um.calso.dojoreservation.infrastructure.persistence.InMemoryDojoRepository;
@@ -53,5 +55,17 @@ class RegisterTrainingProposalUseCaseTest {
         assertAll(
                 () -> assertFalse(accepted),
                 () -> assertTrue(proposals.findById("PROP-003").isEmpty()));
+    }
+
+    // BDD-02 (75, partición de exceso) y BDD-02b (61, valor inmediatamente superior al máximo)
+    @ParameterizedTest(name = "{0}: {1} minutos en una sesión de 60")
+    @CsvSource({"PROP-002, 75", "PROP-007, 61"})
+    void testGivenScheduledSessionOf60MinutesWhenRegisterLongerProposalThenRejectedAndNotStored(
+            String proposalId, int minutes) {
+        boolean accepted = useCase.register("DOJO-01", "SES-001", proposalId, minutes);
+
+        assertAll(
+                () -> assertFalse(accepted),
+                () -> assertTrue(proposals.findById(proposalId).isEmpty()));
     }
 }
