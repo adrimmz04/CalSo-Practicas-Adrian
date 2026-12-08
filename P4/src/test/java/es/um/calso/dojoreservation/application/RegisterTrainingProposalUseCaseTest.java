@@ -5,10 +5,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Optional;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import es.um.calso.dojoreservation.domain.model.RejectionReason;
 import es.um.calso.dojoreservation.domain.model.TrainingProposal;
 import es.um.calso.dojoreservation.infrastructure.persistence.InMemoryDojoRepository;
 import es.um.calso.dojoreservation.infrastructure.persistence.InMemoryTrainingProposalRepository;
@@ -67,5 +70,28 @@ class RegisterTrainingProposalUseCaseTest {
         assertAll(
                 () -> assertFalse(accepted),
                 () -> assertTrue(proposals.findById(proposalId).isEmpty()));
+    }
+
+    // BDD-03: el rechazo debe comunicar su motivo
+    @Test
+    void testGivenScheduledSessionOf60MinutesWhenRegisterZeroMinuteProposalThenRejectedWithInvalidProposalDuration() {
+        RegistrationResult result = useCase.registerWithOutcome("DOJO-01", "SES-001", "PROP-003", 0);
+
+        assertAll(
+                () -> assertFalse(result.isAccepted()),
+                () -> assertEquals(Optional.of(RejectionReason.INVALID_PROPOSAL_DURATION), result.rejectionReason()),
+                () -> assertTrue(proposals.findById("PROP-003").isEmpty()));
+    }
+
+    // BDD-02: el rechazo debe comunicar su motivo
+    @Test
+    void testGivenScheduledSessionOf60MinutesWhenRegister75MinuteProposalThenRejectedWithExceedsAvailableDuration() {
+        RegistrationResult result = useCase.registerWithOutcome("DOJO-01", "SES-001", "PROP-002", 75);
+
+        assertAll(
+                () -> assertFalse(result.isAccepted()),
+                () -> assertEquals(Optional.of(RejectionReason.PROPOSAL_EXCEEDS_AVAILABLE_DURATION),
+                        result.rejectionReason()),
+                () -> assertTrue(proposals.findById("PROP-002").isEmpty()));
     }
 }
