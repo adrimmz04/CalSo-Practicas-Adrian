@@ -35,4 +35,21 @@ public record TrainingProposal(String id, String dojoId, String sessionId, int d
         }
         return Optional.empty();
     }
+
+    /**
+     * Comprueba una propuesta detallada: primero las reglas de duración global y después
+     * las de su lista de ejercicios.
+     *
+     * @return el primer motivo de rechazo, o vacío si la propuesta es admisible
+     */
+    public Optional<RejectionReason> detailedRejectionReasonFor(TrainingSession session) {
+        Optional<RejectionReason> durationReason = rejectionReasonFor(session);
+        if (durationReason.isPresent()) {
+            return durationReason;
+        }
+        if (exercises.isEmpty()) {
+            return Optional.of(RejectionReason.EXERCISES_REQUIRED);
+        }
+        return Optional.empty();
+    }
 }

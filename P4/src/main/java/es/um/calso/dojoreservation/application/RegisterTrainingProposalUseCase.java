@@ -44,7 +44,7 @@ public class RegisterTrainingProposalUseCase {
                                                int durationMinutes, List<Exercise> exercises) {
         TrainingSession session = scheduledSession(dojoId, sessionId);
         TrainingProposal proposal = new TrainingProposal(proposalId, dojoId, sessionId, durationMinutes, exercises);
-        return proposal.rejectionReasonFor(session)
+        return proposal.detailedRejectionReasonFor(session)
                 .map(RegistrationResult::rejected)
                 .orElseGet(() -> accept(proposal));
     }
