@@ -2,6 +2,7 @@ package es.um.calso.dojoreservation.application;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -42,5 +43,15 @@ class RegisterTrainingProposalUseCaseTest {
                 () -> assertEquals("DOJO-01", stored.dojoId()),
                 () -> assertEquals("SES-001", stored.sessionId()),
                 () -> assertEquals(45, stored.durationMinutes()));
+    }
+
+    // BDD-03
+    @Test
+    void testGivenScheduledSessionOf60MinutesWhenRegisterZeroMinuteProposalThenRejectedAndNotStored() {
+        boolean accepted = useCase.register("DOJO-01", "SES-001", "PROP-003", 0);
+
+        assertAll(
+                () -> assertFalse(accepted),
+                () -> assertTrue(proposals.findById("PROP-003").isEmpty()));
     }
 }
