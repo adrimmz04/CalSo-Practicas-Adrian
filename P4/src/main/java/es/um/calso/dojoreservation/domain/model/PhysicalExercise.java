@@ -5,4 +5,9 @@ package es.um.calso.dojoreservation.domain.model;
  */
 public record PhysicalExercise(String description, int durationMinutes, Intensity intensity)
         implements Exercise {
+
+    @Override
+    public boolean isIntensityAllowedFor(TrainingLevel level) {
+        return intensity.isAllowedFor(level);
+    }
 }

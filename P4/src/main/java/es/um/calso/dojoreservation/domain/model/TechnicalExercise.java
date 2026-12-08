@@ -11,4 +11,9 @@ public record TechnicalExercise(String description, int durationMinutes, Set<Wea
     public TechnicalExercise {
         requiredWeapons = Set.copyOf(requiredWeapons);
     }
+
+    @Override
+    public boolean areRequiredWeaponsAvailableIn(Set<Weapon> availableWeapons) {
+        return availableWeapons.containsAll(requiredWeapons);
+    }
 }
