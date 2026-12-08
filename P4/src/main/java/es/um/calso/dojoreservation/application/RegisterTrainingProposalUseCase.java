@@ -2,6 +2,7 @@ package es.um.calso.dojoreservation.application;
 
 import java.util.Objects;
 
+import es.um.calso.dojoreservation.domain.model.RejectionReason;
 import es.um.calso.dojoreservation.domain.model.TrainingProposal;
 import es.um.calso.dojoreservation.domain.model.TrainingSession;
 import es.um.calso.dojoreservation.domain.port.DojoRepository;
@@ -32,5 +33,21 @@ public class RegisterTrainingProposalUseCase {
             proposalRepository.save(new TrainingProposal(proposalId, dojoId, sessionId, durationMinutes));
         }
         return accepted;
+    }
+
+    public RegistrationResult registerWithOutcome(String dojoId, String sessionId, String proposalId,
+                                                  int durationMinutes) {
+        TrainingSession session = dojoRepository.findById(dojoId)
+                .orElseThrow()
+                .findSessionById(sessionId)
+                .orElseThrow();
+        if (durationMinutes <= 0) {
+            return RegistrationResult.rejected(RejectionReason.INVALID_PROPOSAL_DURATION);
+        }
+        if (durationMinutes > session.maximumDurationMinutes()) {
+            return RegistrationResult.rejected(RejectionReason.PROPOSAL_EXCEEDS_AVAILABLE_DURATION);
+        }
+        proposalRepository.save(new TrainingProposal(proposalId, dojoId, sessionId, durationMinutes));
+        return RegistrationResult.accepted();
     }
 }
