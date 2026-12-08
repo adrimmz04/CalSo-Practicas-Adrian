@@ -96,6 +96,17 @@ class RegisterDetailedTrainingProposalTest {
         assertRejectedAndNotStored(result, RejectionReason.INTENSITY_NOT_ALLOWED, "PROP-FIS-005");
     }
 
+    // BDD-04
+    @Test
+    void testGivenDojoWithBoAndKatanaWhenTechnicalExerciseRequiresNunchakuThenRejectedWithRequiredWeaponUnavailable() {
+        List<Exercise> exercises = List.of(
+                new TechnicalExercise("Nunchaku basic forms", 45, Set.of(new Weapon("NUNCHAKU"))));
+
+        RegistrationResult result = useCase.registerDetailed("DOJO-01", "SES-001", "PROP-TEC-004", 45, exercises);
+
+        assertRejectedAndNotStored(result, RejectionReason.REQUIRED_WEAPON_UNAVAILABLE, "PROP-TEC-004");
+    }
+
     // CA-02.1c: ante varias infracciones de los puntos 1-4 se comunica la primera de la secuencia
     @ParameterizedTest(name = "lista vacía con duración declarada {0} -> {1}")
     @CsvSource({"75, PROPOSAL_EXCEEDS_AVAILABLE_DURATION", "0, INVALID_PROPOSAL_DURATION"})
