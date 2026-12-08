@@ -4,5 +4,10 @@ package es.um.calso.dojoreservation.domain.model;
 public enum Intensity {
     LOW,
     MEDIUM,
-    HIGH
+    HIGH;
+
+    /** Indica si esta intensidad está permitida para el nivel de la sesión. */
+    public boolean isAllowedFor(TrainingLevel level) {
+        return this == LOW || level != TrainingLevel.BEGINNER;
+    }
 }
