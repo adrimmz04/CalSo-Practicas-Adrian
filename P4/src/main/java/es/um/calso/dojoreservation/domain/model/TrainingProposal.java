@@ -53,6 +53,9 @@ public record TrainingProposal(String id, String dojoId, String sessionId, int d
         if (exercises.stream().anyMatch(exercise -> exercise.durationMinutes() <= 0)) {
             return Optional.of(RejectionReason.INVALID_EXERCISE_DURATION);
         }
+        if (exercises.stream().mapToInt(Exercise::durationMinutes).sum() != durationMinutes) {
+            return Optional.of(RejectionReason.EXERCISE_DURATION_MISMATCH);
+        }
         return Optional.empty();
     }
 }
