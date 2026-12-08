@@ -27,7 +27,6 @@ import es.um.calso.dojoreservation.domain.port.DojoRepository;
 import es.um.calso.dojoreservation.infrastructure.persistence.InMemoryDojoRepository;
 import es.um.calso.dojoreservation.infrastructure.persistence.InMemoryTrainingProposalRepository;
 import io.cucumber.datatable.DataTable;
-import io.cucumber.java.PendingException;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -113,7 +112,7 @@ public class RegisterProposalSteps {
 
     @When("the sensei registers proposal {string} of {int} minutes for session {string} with an empty list of exercises")
     public void theSenseiRegistersProposalWithAnEmptyListOfExercises(String proposalId, int minutes, String sessionId) {
-        throw new PendingException("Register a detailed proposal whose list of exercises is empty");
+        result = useCase.registerDetailed(selectedDojoId, sessionId, proposalId, minutes, List.of());
     }
 
     @Then("proposal {string} has the exercises:")
