@@ -86,6 +86,29 @@ class RegisterDetailedTrainingProposalTest {
         assertRejectedAndNotStored(result, RejectionReason.EXERCISE_DURATION_MISMATCH, "PROP-MIX-005B");
     }
 
+    // CA-02.1c: ante varias infracciones de los puntos 1-4 se comunica la primera de la secuencia
+    @ParameterizedTest(name = "lista vacía con duración declarada {0} -> {1}")
+    @CsvSource({"75, PROPOSAL_EXCEEDS_AVAILABLE_DURATION", "0, INVALID_PROPOSAL_DURATION"})
+    void testGivenEmptyListAndInvalidGlobalDurationWhenRegisterThenGlobalDurationReasonComesFirst(
+            int declaredMinutes, RejectionReason expected) {
+        RegistrationResult result = useCase.registerDetailed("DOJO-01", "SES-001", "PROP-ORD-1", declaredMinutes,
+                List.of());
+
+        assertRejectedAndNotStored(result, expected, "PROP-ORD-1");
+    }
+
+    // CA-02.1c: duración individual nula y suma incoherente a la vez -> manda la duración individual
+    @Test
+    void testGivenZeroMinuteExerciseAndWrongSumWhenRegisterThenInvalidExerciseDurationComesFirst() {
+        List<Exercise> exercises = List.of(
+                new TechnicalExercise("Basic BO movements", 0, Set.of(new Weapon("BO"))),
+                new PhysicalExercise("Low-intensity mobility", 40, Intensity.LOW));
+
+        RegistrationResult result = useCase.registerDetailed("DOJO-01", "SES-001", "PROP-ORD-2", 45, exercises);
+
+        assertRejectedAndNotStored(result, RejectionReason.INVALID_EXERCISE_DURATION, "PROP-ORD-2");
+    }
+
     private void assertRejectedAndNotStored(RegistrationResult result, RejectionReason reason, String proposalId) {
         assertAll(
                 () -> assertFalse(result.isAccepted()),
