@@ -9,6 +9,7 @@ import es.um.calso.dojoreservation.domain.model.TrainingProposal;
 import es.um.calso.dojoreservation.domain.port.DojoRepository;
 import es.um.calso.dojoreservation.infrastructure.persistence.InMemoryDojoRepository;
 import es.um.calso.dojoreservation.infrastructure.persistence.InMemoryTrainingProposalRepository;
+import io.cucumber.java.PendingException;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -52,5 +53,15 @@ public class RegisterProposalSteps {
                 () -> assertEquals(minutes, stored.durationMinutes()),
                 () -> assertEquals(dojoId, stored.dojoId()),
                 () -> assertEquals(sessionId, stored.sessionId()));
+    }
+
+    @Then("the proposal is rejected with reason {string}")
+    public void theProposalIsRejectedWithReason(String reason) {
+        throw new PendingException("Check the exact rejection reason");
+    }
+
+    @Then("proposal {string} is not registered for session {string}")
+    public void proposalIsNotRegisteredForSession(String proposalId, String sessionId) {
+        throw new PendingException("Check that the proposal was not stored");
     }
 }
