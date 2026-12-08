@@ -1,8 +1,10 @@
 package es.um.calso.dojoreservation.application;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+import es.um.calso.dojoreservation.domain.model.Exercise;
 import es.um.calso.dojoreservation.domain.model.RejectionReason;
 import es.um.calso.dojoreservation.domain.model.TrainingProposal;
 import es.um.calso.dojoreservation.domain.model.TrainingSession;
@@ -35,6 +37,24 @@ public class RegisterTrainingProposalUseCase {
                 .findSessionById(sessionId)
                 .orElseThrow();
         TrainingProposal proposal = new TrainingProposal(proposalId, dojoId, sessionId, durationMinutes);
+        Optional<RejectionReason> rejectionReason = proposal.rejectionReasonFor(session);
+        if (rejectionReason.isPresent()) {
+            return RegistrationResult.rejected(rejectionReason.get());
+        }
+        proposalRepository.save(proposal);
+        return RegistrationResult.accepted();
+    }
+
+    /**
+     * Registra una propuesta detallada, con su lista de ejercicios.
+     */
+    public RegistrationResult registerDetailed(String dojoId, String sessionId, String proposalId,
+                                               int durationMinutes, List<Exercise> exercises) {
+        TrainingSession session = dojoRepository.findById(dojoId)
+                .orElseThrow()
+                .findSessionById(sessionId)
+                .orElseThrow();
+        TrainingProposal proposal = new TrainingProposal(proposalId, dojoId, sessionId, durationMinutes, exercises);
         Optional<RejectionReason> rejectionReason = proposal.rejectionReasonFor(session);
         if (rejectionReason.isPresent()) {
             return RegistrationResult.rejected(rejectionReason.get());

@@ -1,13 +1,25 @@
 package es.um.calso.dojoreservation.domain.model;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
  * Propuesta de entrenamiento para una sesión ya programada.
  * Guarda las referencias al dojo y a la sesión, no la sesión misma: la propuesta
  * no forma parte del agregado Dojo y se almacena en su propio repositorio.
+ * Una propuesta básica (HU-01) no especifica ejercicios; una detallada (HU-02) lleva su lista.
  */
-public record TrainingProposal(String id, String dojoId, String sessionId, int durationMinutes) {
+public record TrainingProposal(String id, String dojoId, String sessionId, int durationMinutes,
+                               List<Exercise> exercises) {
+
+    public TrainingProposal {
+        exercises = List.copyOf(exercises);
+    }
+
+    /** Propuesta básica, sin ejercicios especificados. */
+    public TrainingProposal(String id, String dojoId, String sessionId, int durationMinutes) {
+        this(id, dojoId, sessionId, durationMinutes, List.of());
+    }
 
     /**
      * Comprueba la propuesta frente a las condiciones de la sesión programada.
