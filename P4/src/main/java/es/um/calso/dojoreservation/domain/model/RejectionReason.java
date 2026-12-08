@@ -1,0 +1,10 @@
+package es.um.calso.dojoreservation.domain.model;
+
+/**
+ * Motivos de rechazo de una propuesta de entrenamiento acordados en el contrato de aceptación.
+ * Solo se incorporan los que exigen los escenarios ya trabajados.
+ */
+public enum RejectionReason {
+    INVALID_PROPOSAL_DURATION,
+    PROPOSAL_EXCEEDS_AVAILABLE_DURATION
+}
