@@ -2,8 +2,10 @@ package es.um.calso.dojoreservation.application;
 
 import java.util.Objects;
 
+import es.um.calso.dojoreservation.domain.model.TrainingProposal;
 import es.um.calso.dojoreservation.domain.model.TrainingSession;
 import es.um.calso.dojoreservation.domain.port.DojoRepository;
+import es.um.calso.dojoreservation.domain.port.TrainingProposalRepository;
 
 /**
  * Caso de uso HU-01: registrar una propuesta para una sesión ya programada.
@@ -12,9 +14,12 @@ import es.um.calso.dojoreservation.domain.port.DojoRepository;
 public class RegisterTrainingProposalUseCase {
 
     private final DojoRepository dojoRepository;
+    private final TrainingProposalRepository proposalRepository;
 
-    public RegisterTrainingProposalUseCase(DojoRepository dojoRepository) {
+    public RegisterTrainingProposalUseCase(DojoRepository dojoRepository,
+                                           TrainingProposalRepository proposalRepository) {
         this.dojoRepository = Objects.requireNonNull(dojoRepository, "Dojo repository is required");
+        this.proposalRepository = Objects.requireNonNull(proposalRepository, "Proposal repository is required");
     }
 
     public boolean register(String dojoId, String sessionId, String proposalId, int durationMinutes) {
@@ -22,6 +27,10 @@ public class RegisterTrainingProposalUseCase {
                 .orElseThrow()
                 .findSessionById(sessionId)
                 .orElseThrow();
-        return durationMinutes <= session.maximumDurationMinutes();
+        boolean accepted = durationMinutes <= session.maximumDurationMinutes();
+        if (accepted) {
+            proposalRepository.save(new TrainingProposal(proposalId, dojoId, sessionId, durationMinutes));
+        }
+        return accepted;
     }
 }
