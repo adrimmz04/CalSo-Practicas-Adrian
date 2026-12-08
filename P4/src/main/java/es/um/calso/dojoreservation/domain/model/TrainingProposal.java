@@ -2,6 +2,7 @@ package es.um.calso.dojoreservation.domain.model;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Propuesta de entrenamiento para una sesión ya programada.
@@ -37,12 +38,12 @@ public record TrainingProposal(String id, String dojoId, String sessionId, int d
     }
 
     /**
-     * Comprueba una propuesta detallada: primero las reglas de duración global y después
-     * las de su lista de ejercicios.
+     * Comprueba una propuesta detallada contra su sesión de destino y las armas de su dojo:
+     * primero las reglas de duración global y después las de su lista de ejercicios.
      *
      * @return el primer motivo de rechazo, o vacío si la propuesta es admisible
      */
-    public Optional<RejectionReason> detailedRejectionReasonFor(TrainingSession session) {
+    public Optional<RejectionReason> detailedRejectionReasonFor(TrainingSession session, Set<Weapon> availableWeapons) {
         Optional<RejectionReason> durationReason = rejectionReasonFor(session);
         if (durationReason.isPresent()) {
             return durationReason;
@@ -59,6 +60,10 @@ public record TrainingProposal(String id, String dojoId, String sessionId, int d
         if (exercises.stream().anyMatch(exercise -> exercise instanceof PhysicalExercise physical
                 && !physical.intensity().isAllowedFor(session.level()))) {
             return Optional.of(RejectionReason.INTENSITY_NOT_ALLOWED);
+        }
+        if (exercises.stream().anyMatch(exercise -> exercise instanceof TechnicalExercise technical
+                && !availableWeapons.containsAll(technical.requiredWeapons()))) {
+            return Optional.of(RejectionReason.REQUIRED_WEAPON_UNAVAILABLE);
         }
         return Optional.empty();
     }

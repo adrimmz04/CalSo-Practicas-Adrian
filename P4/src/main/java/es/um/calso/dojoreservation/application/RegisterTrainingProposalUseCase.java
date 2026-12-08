@@ -3,6 +3,7 @@ package es.um.calso.dojoreservation.application;
 import java.util.List;
 import java.util.Objects;
 
+import es.um.calso.dojoreservation.domain.model.Dojo;
 import es.um.calso.dojoreservation.domain.model.Exercise;
 import es.um.calso.dojoreservation.domain.model.TrainingProposal;
 import es.um.calso.dojoreservation.domain.model.TrainingSession;
@@ -30,7 +31,7 @@ public class RegisterTrainingProposalUseCase {
      * Registra una propuesta básica, sin ejercicios especificados (HU-01).
      */
     public RegistrationResult register(String dojoId, String sessionId, String proposalId, int durationMinutes) {
-        TrainingSession session = scheduledSession(dojoId, sessionId);
+        TrainingSession session = scheduledSession(catalogDojo(dojoId), sessionId);
         TrainingProposal proposal = new TrainingProposal(proposalId, dojoId, sessionId, durationMinutes);
         return proposal.rejectionReasonFor(session)
                 .map(RegistrationResult::rejected)
@@ -42,18 +43,20 @@ public class RegisterTrainingProposalUseCase {
      */
     public RegistrationResult registerDetailed(String dojoId, String sessionId, String proposalId,
                                                int durationMinutes, List<Exercise> exercises) {
-        TrainingSession session = scheduledSession(dojoId, sessionId);
+        Dojo dojo = catalogDojo(dojoId);
+        TrainingSession session = scheduledSession(dojo, sessionId);
         TrainingProposal proposal = new TrainingProposal(proposalId, dojoId, sessionId, durationMinutes, exercises);
-        return proposal.detailedRejectionReasonFor(session)
+        return proposal.detailedRejectionReasonFor(session, dojo.weapons())
                 .map(RegistrationResult::rejected)
                 .orElseGet(() -> accept(proposal));
     }
 
-    private TrainingSession scheduledSession(String dojoId, String sessionId) {
-        return dojoRepository.findById(dojoId)
-                .orElseThrow()
-                .findSessionById(sessionId)
-                .orElseThrow();
+    private Dojo catalogDojo(String dojoId) {
+        return dojoRepository.findById(dojoId).orElseThrow();
+    }
+
+    private static TrainingSession scheduledSession(Dojo dojo, String sessionId) {
+        return dojo.findSessionById(sessionId).orElseThrow();
     }
 
     private RegistrationResult accept(TrainingProposal proposal) {
