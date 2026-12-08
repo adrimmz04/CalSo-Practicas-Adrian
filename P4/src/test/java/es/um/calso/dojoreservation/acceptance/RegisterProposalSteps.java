@@ -18,7 +18,6 @@ import es.um.calso.dojoreservation.domain.model.Dojo;
 import es.um.calso.dojoreservation.domain.model.Exercise;
 import es.um.calso.dojoreservation.domain.model.Intensity;
 import es.um.calso.dojoreservation.domain.model.PhysicalExercise;
-import es.um.calso.dojoreservation.domain.model.RejectionReason;
 import es.um.calso.dojoreservation.domain.model.TechnicalExercise;
 import es.um.calso.dojoreservation.domain.model.TrainingLevel;
 import es.um.calso.dojoreservation.domain.model.TrainingProposal;
@@ -28,6 +27,7 @@ import es.um.calso.dojoreservation.domain.port.DojoRepository;
 import es.um.calso.dojoreservation.infrastructure.persistence.InMemoryDojoRepository;
 import es.um.calso.dojoreservation.infrastructure.persistence.InMemoryTrainingProposalRepository;
 import io.cucumber.datatable.DataTable;
+import io.cucumber.java.PendingException;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -77,7 +77,7 @@ public class RegisterProposalSteps {
     public void theProposalIsRejectedWithReason(String reason) {
         assertAll(
                 () -> assertFalse(result.isAccepted()),
-                () -> assertEquals(Optional.of(RejectionReason.valueOf(reason)), result.rejectionReason()));
+                () -> assertEquals(Optional.of(reason), result.rejectionReason().map(Enum::name)));
     }
 
     @Then("proposal {string} is not registered for session {string}")
@@ -109,6 +109,11 @@ public class RegisterProposalSteps {
                                                            DataTable exercises) {
         List<Exercise> content = exercises.asMaps().stream().map(RegisterProposalSteps::toExercise).toList();
         result = useCase.registerDetailed(selectedDojoId, sessionId, proposalId, minutes, content);
+    }
+
+    @When("the sensei registers proposal {string} of {int} minutes for session {string} with an empty list of exercises")
+    public void theSenseiRegistersProposalWithAnEmptyListOfExercises(String proposalId, int minutes, String sessionId) {
+        throw new PendingException("Register a detailed proposal whose list of exercises is empty");
     }
 
     @Then("proposal {string} has the exercises:")
