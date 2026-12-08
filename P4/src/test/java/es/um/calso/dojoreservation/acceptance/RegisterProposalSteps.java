@@ -14,6 +14,8 @@ import es.um.calso.dojoreservation.domain.model.TrainingProposal;
 import es.um.calso.dojoreservation.domain.port.DojoRepository;
 import es.um.calso.dojoreservation.infrastructure.persistence.InMemoryDojoRepository;
 import es.um.calso.dojoreservation.infrastructure.persistence.InMemoryTrainingProposalRepository;
+import io.cucumber.datatable.DataTable;
+import io.cucumber.java.PendingException;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -72,5 +74,28 @@ public class RegisterProposalSteps {
                         .filter(proposal -> proposal.sessionId().equals(sessionId))
                         .isEmpty(),
                 "Proposal " + proposalId + " must not be registered for session " + sessionId);
+    }
+
+    // HU-02: propuestas detalladas con ejercicios
+
+    @Given("session {string} of dojo {string} is for level {string} with a maximum of {int} minutes")
+    public void sessionIsForLevelWithMaximum(String sessionId, String dojoId, String level, int maximumMinutes) {
+        throw new PendingException("Check the level and the maximum duration of the session in the catalog");
+    }
+
+    @Given("dojo {string} has the weapon {string}")
+    public void dojoHasTheWeapon(String dojoId, String weapon) {
+        throw new PendingException("Check that the dojo has the weapon");
+    }
+
+    @When("the sensei registers proposal {string} of {int} minutes for session {string} with the exercises:")
+    public void theSenseiRegistersProposalWithTheExercises(String proposalId, int minutes, String sessionId,
+                                                           DataTable exercises) {
+        throw new PendingException("Register the detailed proposal through the use case");
+    }
+
+    @Then("proposal {string} has the exercises:")
+    public void proposalHasTheExercises(String proposalId, DataTable exercises) {
+        throw new PendingException("Check the exercises of the stored proposal");
     }
 }
