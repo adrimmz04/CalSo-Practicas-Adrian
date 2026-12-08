@@ -27,6 +27,7 @@ import es.um.calso.dojoreservation.domain.port.DojoRepository;
 import es.um.calso.dojoreservation.infrastructure.persistence.InMemoryDojoRepository;
 import es.um.calso.dojoreservation.infrastructure.persistence.InMemoryTrainingProposalRepository;
 import io.cucumber.datatable.DataTable;
+import io.cucumber.java.PendingException;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -101,6 +102,11 @@ public class RegisterProposalSteps {
     public void dojoHasTheWeapon(String dojoId, String weapon) {
         assertTrue(catalogDojo(dojoId).weapons().contains(new Weapon(weapon)),
                 "Dojo " + dojoId + " must have " + weapon);
+    }
+
+    @Given("dojo {string} does not have the weapon {string}")
+    public void dojoDoesNotHaveTheWeapon(String dojoId, String weapon) {
+        throw new PendingException("Check that the dojo does not have the weapon");
     }
 
     @When("the sensei registers proposal {string} of {int} minutes for session {string} with the exercises:")

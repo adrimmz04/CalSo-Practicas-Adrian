@@ -37,3 +37,19 @@ Feature: Add technical and physical exercises to a training proposal
       | PHYSICAL  | Low-intensity mobility | 45      |         | LOW       |
     Then the proposal is rejected with reason "INVALID_EXERCISE_DURATION"
     And proposal "PROP-MIX-005D" is not registered for session "SES-001"
+
+  Scenario: BDD-04 - Reject a technical exercise that requires a weapon the dojo does not have
+    Given dojo "DOJO-01" has the weapon "KATANA"
+    And dojo "DOJO-01" does not have the weapon "NUNCHAKU"
+    When the sensei registers proposal "PROP-TEC-004" of 45 minutes for session "SES-001" with the exercises:
+      | type      | description          | minutes | weapons  | intensity |
+      | TECHNICAL | Nunchaku basic forms | 45      | NUNCHAKU |           |
+    Then the proposal is rejected with reason "REQUIRED_WEAPON_UNAVAILABLE"
+    And proposal "PROP-TEC-004" is not registered for session "SES-001"
+
+  Scenario: BDD-05 - Reject a physical exercise whose intensity is not allowed for the level of the session
+    When the sensei registers proposal "PROP-FIS-005" of 45 minutes for session "SES-001" with the exercises:
+      | type     | description             | minutes | weapons | intensity |
+      | PHYSICAL | High-intensity interval | 45      |         | HIGH      |
+    Then the proposal is rejected with reason "INTENSITY_NOT_ALLOWED"
+    And proposal "PROP-FIS-005" is not registered for session "SES-001"
