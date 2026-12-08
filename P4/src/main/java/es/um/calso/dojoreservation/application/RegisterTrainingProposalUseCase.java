@@ -27,7 +27,7 @@ public class RegisterTrainingProposalUseCase {
                 .orElseThrow()
                 .findSessionById(sessionId)
                 .orElseThrow();
-        boolean accepted = durationMinutes <= session.maximumDurationMinutes();
+        boolean accepted = durationMinutes > 0 && durationMinutes <= session.maximumDurationMinutes();
         if (accepted) {
             proposalRepository.save(new TrainingProposal(proposalId, dojoId, sessionId, durationMinutes));
         }
