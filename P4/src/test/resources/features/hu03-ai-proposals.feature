@@ -24,3 +24,18 @@ Feature: Request and evaluate training proposals suggested by an AI assistant
       | type      | minutes |
       | TECHNICAL | 25      |
       | PHYSICAL  | 20      |
+
+  Scenario: BDD-07 - Reject an AI proposal that exceeds the duration of the session before checking its intensity
+    Given the AI provider responds with:
+      """
+      {
+        "proposalId": "PROP-IA-002",
+        "durationMinutes": 75,
+        "exercises": [
+          {"type": "PHYSICAL", "description": "High-intensity interval", "durationMinutes": 75, "intensity": "HIGH"}
+        ]
+      }
+      """
+    When the sensei requests an AI proposal for session "SES-001"
+    Then the proposal is rejected with reason "PROPOSAL_EXCEEDS_AVAILABLE_DURATION"
+    And proposal "PROP-IA-002" is not registered for session "SES-001"
