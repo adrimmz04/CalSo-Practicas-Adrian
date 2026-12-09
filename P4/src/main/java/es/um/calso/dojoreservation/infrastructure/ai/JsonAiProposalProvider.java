@@ -17,10 +17,14 @@ import es.um.calso.dojoreservation.domain.model.ProposalDraft;
 import es.um.calso.dojoreservation.domain.model.TechnicalExercise;
 import es.um.calso.dojoreservation.domain.model.Weapon;
 import es.um.calso.dojoreservation.domain.port.AiProposalProvider;
+import es.um.calso.dojoreservation.domain.port.AiServiceUnavailableException;
+import es.um.calso.dojoreservation.domain.port.InvalidAiResponseException;
 
 /**
  * Adaptador del puerto {@link AiProposalProvider}: traduce el JSON del asistente de IA (CA-03.1)
  * a una {@link ProposalDraft} del dominio. Es la única clase que conoce Jackson.
+ * Distingue un error comunicado por el servicio (no disponible) de un documento que no cumple
+ * el contrato (respuesta inválida), y nunca repara ni completa la respuesta.
  */
 public class JsonAiProposalProvider implements AiProposalProvider {
 
@@ -33,26 +37,75 @@ public class JsonAiProposalProvider implements AiProposalProvider {
 
     @Override
     public ProposalDraft proposalFor(String dojoId, String sessionId) {
+        JsonNode root = parse(fetch(dojoId, sessionId));
+        if (root.has("error")) {
+            throw new AiServiceUnavailableException("AI service error: " + root.get("error").asText());
+        }
+        List<Exercise> exercises = new ArrayList<>();
+        JsonNode exerciseNodes = required(root, "exercises");
+        if (!exerciseNodes.isArray()) {
+            throw new InvalidAiResponseException("Field exercises must be an array");
+        }
+        for (JsonNode exercise : exerciseNodes) {
+            exercises.add(toExercise(exercise));
+        }
+        return new ProposalDraft(required(root, "proposalId").asText(),
+                required(root, "durationMinutes").asInt(), exercises);
+    }
+
+    private String fetch(String dojoId, String sessionId) {
         try {
-            JsonNode root = mapper.readTree(source.fetchProposal(dojoId, sessionId));
-            List<Exercise> exercises = new ArrayList<>();
-            for (JsonNode exercise : root.get("exercises")) {
-                exercises.add(toExercise(exercise));
+            return source.fetchProposal(dojoId, sessionId);
+        } catch (RuntimeException e) {
+            throw new AiServiceUnavailableException("AI service did not answer", e);
+        }
+    }
+
+    private JsonNode parse(String response) {
+        try {
+            JsonNode root = mapper.readTree(response);
+            if (root == null || !root.isObject()) {
+                throw new InvalidAiResponseException("AI response is not a JSON object");
             }
-            return new ProposalDraft(root.get("proposalId").asText(), root.get("durationMinutes").asInt(), exercises);
+            return root;
         } catch (JsonProcessingException e) {
-            throw new IllegalArgumentException("Unreadable AI response", e);
+            throw new InvalidAiResponseException("AI response is not valid JSON", e);
         }
     }
 
     private static Exercise toExercise(JsonNode node) {
-        String description = node.get("description").asText();
-        int minutes = node.get("durationMinutes").asInt();
-        if ("TECHNICAL".equals(node.get("type").asText())) {
-            Set<Weapon> weapons = new HashSet<>();
-            node.get("requiredWeapons").forEach(weapon -> weapons.add(new Weapon(weapon.asText())));
-            return new TechnicalExercise(description, minutes, weapons);
+        String type = required(node, "type").asText();
+        String description = required(node, "description").asText();
+        int minutes = required(node, "durationMinutes").asInt();
+        return switch (type) {
+            case "TECHNICAL" -> new TechnicalExercise(description, minutes, weapons(required(node, "requiredWeapons")));
+            case "PHYSICAL" -> new PhysicalExercise(description, minutes, intensity(required(node, "intensity")));
+            default -> throw new InvalidAiResponseException("Unknown exercise type: " + type);
+        };
+    }
+
+    private static Set<Weapon> weapons(JsonNode node) {
+        if (!node.isArray()) {
+            throw new InvalidAiResponseException("Field requiredWeapons must be an array");
         }
-        return new PhysicalExercise(description, minutes, Intensity.valueOf(node.get("intensity").asText()));
+        Set<Weapon> weapons = new HashSet<>();
+        node.forEach(weapon -> weapons.add(new Weapon(weapon.asText())));
+        return weapons;
+    }
+
+    private static Intensity intensity(JsonNode node) {
+        try {
+            return Intensity.valueOf(node.asText());
+        } catch (IllegalArgumentException e) {
+            throw new InvalidAiResponseException("Unknown intensity: " + node.asText(), e);
+        }
+    }
+
+    private static JsonNode required(JsonNode node, String field) {
+        JsonNode value = node.get(field);
+        if (value == null || value.isNull()) {
+            throw new InvalidAiResponseException("Missing field " + field);
+        }
+        return value;
     }
 }
