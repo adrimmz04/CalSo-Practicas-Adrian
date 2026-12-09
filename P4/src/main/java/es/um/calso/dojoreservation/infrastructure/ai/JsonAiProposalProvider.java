@@ -10,6 +10,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import es.um.calso.dojoreservation.domain.model.CombinedExercise;
 import es.um.calso.dojoreservation.domain.model.Exercise;
 import es.um.calso.dojoreservation.domain.model.Intensity;
 import es.um.calso.dojoreservation.domain.model.PhysicalExercise;
@@ -25,6 +26,7 @@ import es.um.calso.dojoreservation.domain.port.InvalidAiResponseException;
  * a una {@link ProposalDraft} del dominio. Es la única clase que conoce Jackson.
  * Distingue un error comunicado por el servicio (no disponible) de un documento que no cumple
  * el contrato (respuesta inválida), y nunca repara ni completa la respuesta.
+ * En un COMBINED la duración la fijan sus dos partes (CA-03.4); el dominio la calcula sumándolas.
  */
 public class JsonAiProposalProvider implements AiProposalProvider {
 
@@ -75,13 +77,23 @@ public class JsonAiProposalProvider implements AiProposalProvider {
 
     private static Exercise toExercise(JsonNode node) {
         String type = required(node, "type").asText();
-        String description = required(node, "description").asText();
-        int minutes = required(node, "durationMinutes").asInt();
         return switch (type) {
-            case "TECHNICAL" -> new TechnicalExercise(description, minutes, weapons(required(node, "requiredWeapons")));
-            case "PHYSICAL" -> new PhysicalExercise(description, minutes, intensity(required(node, "intensity")));
+            case "TECHNICAL" -> technical(node);
+            case "PHYSICAL" -> physical(node);
+            case "COMBINED" -> new CombinedExercise(required(node, "description").asText(),
+                    technical(required(node, "technical")), physical(required(node, "physical")));
             default -> throw new InvalidAiResponseException("Unknown exercise type: " + type);
         };
+    }
+
+    private static TechnicalExercise technical(JsonNode node) {
+        return new TechnicalExercise(required(node, "description").asText(),
+                required(node, "durationMinutes").asInt(), weapons(required(node, "requiredWeapons")));
+    }
+
+    private static PhysicalExercise physical(JsonNode node) {
+        return new PhysicalExercise(required(node, "description").asText(),
+                required(node, "durationMinutes").asInt(), intensity(required(node, "intensity")));
     }
 
     private static Set<Weapon> weapons(JsonNode node) {
