@@ -75,3 +75,88 @@ Feature: Request and evaluate training proposals suggested by an AI assistant
     When the sensei requests an AI proposal for session "SES-001"
     Then the proposal is rejected with reason "AI_SERVICE_UNAVAILABLE"
     And no proposal is registered for session "SES-001"
+
+  Scenario: BDD-10 - Accept an AI proposal with a balanced combined exercise
+    Given the AI provider responds with:
+      """
+      {
+        "proposalId": "PROP-IA-010",
+        "durationMinutes": 30,
+        "exercises": [{
+          "type": "COMBINED",
+          "description": "Basic mixed training",
+          "durationMinutes": 30,
+          "technical": {
+            "description": "BO basics",
+            "durationMinutes": 15,
+            "requiredWeapons": ["BO"]
+          },
+          "physical": {
+            "description": "Mobility",
+            "durationMinutes": 15,
+            "intensity": "LOW"
+          }
+        }]
+      }
+      """
+    When the sensei requests an AI proposal for session "SES-001"
+    Then the proposal is accepted
+    And proposal "PROP-IA-010" can be retrieved with 30 minutes for dojo "DOJO-01" and session "SES-001"
+    And proposal "PROP-IA-010" has the exercises:
+      | type     | minutes |
+      | COMBINED | 30      |
+
+  Scenario: BDD-11 - Reject a combined exercise whose technical part requires a weapon the dojo does not have
+    Given dojo "DOJO-01" does not have the weapon "NUNCHAKU"
+    And the AI provider responds with:
+      """
+      {
+        "proposalId": "PROP-IA-010",
+        "durationMinutes": 30,
+        "exercises": [{
+          "type": "COMBINED",
+          "description": "Basic mixed training",
+          "durationMinutes": 30,
+          "technical": {
+            "description": "BO basics",
+            "durationMinutes": 15,
+            "requiredWeapons": ["NUNCHAKU"]
+          },
+          "physical": {
+            "description": "Mobility",
+            "durationMinutes": 15,
+            "intensity": "LOW"
+          }
+        }]
+      }
+      """
+    When the sensei requests an AI proposal for session "SES-001"
+    Then the proposal is rejected with reason "REQUIRED_WEAPON_UNAVAILABLE"
+    And proposal "PROP-IA-010" is not registered for session "SES-001"
+
+  Scenario: BDD-12 - Reject a combined exercise whose physical part is too intense for the level of the session
+    Given the AI provider responds with:
+      """
+      {
+        "proposalId": "PROP-IA-010",
+        "durationMinutes": 30,
+        "exercises": [{
+          "type": "COMBINED",
+          "description": "Basic mixed training",
+          "durationMinutes": 30,
+          "technical": {
+            "description": "BO basics",
+            "durationMinutes": 15,
+            "requiredWeapons": ["BO"]
+          },
+          "physical": {
+            "description": "Mobility",
+            "durationMinutes": 15,
+            "intensity": "HIGH"
+          }
+        }]
+      }
+      """
+    When the sensei requests an AI proposal for session "SES-001"
+    Then the proposal is rejected with reason "INTENSITY_NOT_ALLOWED"
+    And proposal "PROP-IA-010" is not registered for session "SES-001"
