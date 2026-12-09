@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import es.um.calso.dojoreservation.domain.model.CombinedExercise;
 import es.um.calso.dojoreservation.domain.model.Intensity;
 import es.um.calso.dojoreservation.domain.model.PhysicalExercise;
 import es.um.calso.dojoreservation.domain.model.ProposalDraft;
@@ -33,6 +34,29 @@ class JsonAiProposalProviderTest {
                 {"type": "TECHNICAL", "description": "Basic BO movements", "durationMinutes": 25, "requiredWeapons": ["BO"]},
                 {"type": "PHYSICAL", "description": "Low-intensity mobility", "durationMinutes": 20, "intensity": "LOW"}
               ]
+            }
+            """;
+
+    /** JSON de referencia de BDD-10 y BDD-13 (combinado 15/15). */
+    private static final String BDD_10_RESPONSE = """
+            {
+              "proposalId": "PROP-IA-010",
+              "durationMinutes": 30,
+              "exercises": [{
+                "type": "COMBINED",
+                "description": "Basic mixed training",
+                "durationMinutes": 30,
+                "technical": {
+                  "description": "BO basics",
+                  "durationMinutes": 15,
+                  "requiredWeapons": ["BO"]
+                },
+                "physical": {
+                  "description": "Mobility",
+                  "durationMinutes": 15,
+                  "intensity": "LOW"
+                }
+              }]
             }
             """;
 
@@ -80,6 +104,19 @@ class JsonAiProposalProviderTest {
                 () -> assertEquals(List.of(
                         new TechnicalExercise("Basic BO movements", 25, Set.of(new Weapon("BO"))),
                         new PhysicalExercise("Low-intensity mobility", 20, Intensity.LOW)), draft.exercises()));
+    }
+
+    // BDD-10: el tipo COMBINED se traduce con sus partes técnica y física
+    @Test
+    void testGivenBdd10CombinedJsonWhenTranslatedThenDraftHasOneCombinedWithBothParts() {
+        ProposalDraft draft = translate(BDD_10_RESPONSE);
+
+        assertAll(
+                () -> assertEquals("PROP-IA-010", draft.proposalId()),
+                () -> assertEquals(30, draft.durationMinutes()),
+                () -> assertEquals(List.of(new CombinedExercise("Basic mixed training",
+                        new TechnicalExercise("BO basics", 15, Set.of(new Weapon("BO"))),
+                        new PhysicalExercise("Mobility", 15, Intensity.LOW))), draft.exercises()));
     }
 
     // BDD-08: el documento no es JSON analizable y no se repara
