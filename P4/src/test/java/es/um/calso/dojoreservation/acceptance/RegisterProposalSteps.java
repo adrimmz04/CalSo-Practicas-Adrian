@@ -27,6 +27,7 @@ import es.um.calso.dojoreservation.domain.port.DojoRepository;
 import es.um.calso.dojoreservation.infrastructure.persistence.InMemoryDojoRepository;
 import es.um.calso.dojoreservation.infrastructure.persistence.InMemoryTrainingProposalRepository;
 import io.cucumber.datatable.DataTable;
+import io.cucumber.java.PendingException;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -130,6 +131,18 @@ public class RegisterProposalSteps {
                 .map(exercise -> typeOf(exercise) + " " + exercise.durationMinutes())
                 .toList();
         assertEquals(expected, stored);
+    }
+
+    // HU-03: propuestas sugeridas por un asistente de IA
+
+    @Given("the AI provider responds with:")
+    public void theAiProviderRespondsWith(String response) {
+        throw new PendingException("Make the stubbed AI provider return this response");
+    }
+
+    @When("the sensei requests an AI proposal for session {string}")
+    public void theSenseiRequestsAnAiProposalForSession(String sessionId) {
+        throw new PendingException("Request the AI proposal through the use case");
     }
 
     private Dojo catalogDojo(String dojoId) {
