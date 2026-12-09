@@ -14,10 +14,14 @@ import org.junit.jupiter.params.provider.CsvSource;
 /**
  * Pruebas de clase de CombinedExercise (CA-03.4): un ejercicio formado por una parte técnica
  * y otra física, cuya duración es la suma de ambas y que cumple las reglas de cada parte.
+ * Hereda el contrato común de Exercise: el combinado debe poder sustituir a cualquier ejercicio.
  */
-class CombinedExerciseTest {
+class CombinedExerciseTest extends ExerciseContractTest {
 
-    private static final Weapon BO = new Weapon("BO");
+    @Override
+    protected Exercise admissibleExercise() {
+        return combined(Set.of(BO), Intensity.HIGH);
+    }
 
     private static CombinedExercise combined(Set<Weapon> requiredWeapons, Intensity intensity) {
         return new CombinedExercise("Basic mixed training",
