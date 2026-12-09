@@ -29,6 +29,7 @@ import es.um.calso.dojoreservation.infrastructure.ai.JsonAiProposalProvider;
 import es.um.calso.dojoreservation.infrastructure.persistence.InMemoryDojoRepository;
 import es.um.calso.dojoreservation.infrastructure.persistence.InMemoryTrainingProposalRepository;
 import io.cucumber.datatable.DataTable;
+import io.cucumber.java.PendingException;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -149,6 +150,11 @@ public class RegisterProposalSteps {
     @When("the sensei requests an AI proposal for session {string}")
     public void theSenseiRequestsAnAiProposalForSession(String sessionId) {
         result = aiUseCase.requestFor(selectedDojoId, sessionId);
+    }
+
+    @Then("no proposal is registered for session {string}")
+    public void noProposalIsRegisteredForSession(String sessionId) {
+        throw new PendingException("Check that the session has no registered proposals");
     }
 
     private Dojo catalogDojo(String dojoId) {

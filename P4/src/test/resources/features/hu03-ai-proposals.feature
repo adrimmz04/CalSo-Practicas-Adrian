@@ -39,3 +39,39 @@ Feature: Request and evaluate training proposals suggested by an AI assistant
     When the sensei requests an AI proposal for session "SES-001"
     Then the proposal is rejected with reason "PROPOSAL_EXCEEDS_AVAILABLE_DURATION"
     And proposal "PROP-IA-002" is not registered for session "SES-001"
+
+  Scenario: BDD-08 - Reject a malformed response of the AI provider without repairing it
+    Given the AI provider responds with:
+      """
+      {
+        "proposalId": "PROP-IA-010",
+        "durationMinutes": 30,
+        {
+          "type": "COMBINED",
+          "description": "Basic mixed training",
+          "durationMinutes": 30,
+          "technical": {
+            "description": "BO basics",
+            "durationMinutes": 15,
+            "requiredWeapons": ["BO"]
+          },
+          "physical": {
+            "description": "Mobility",
+            "durationMinutes": 15,
+            "intensity": "LOW"
+          }
+        }
+      }
+      """
+    When the sensei requests an AI proposal for session "SES-001"
+    Then the proposal is rejected with reason "EXTERNAL_RESPONSE_INVALID"
+    And no proposal is registered for session "SES-001"
+
+  Scenario: BDD-09 - Report that the AI service is unavailable when it answers with an access error
+    Given the AI provider responds with:
+      """
+      {"error": "Invalid access"}
+      """
+    When the sensei requests an AI proposal for session "SES-001"
+    Then the proposal is rejected with reason "AI_SERVICE_UNAVAILABLE"
+    And no proposal is registered for session "SES-001"
