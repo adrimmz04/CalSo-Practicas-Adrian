@@ -10,7 +10,10 @@ import java.util.Optional;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
+import es.um.calso.dojoreservation.domain.model.CombinedExercise;
 import es.um.calso.dojoreservation.domain.model.Exercise;
 import es.um.calso.dojoreservation.domain.model.Intensity;
 import es.um.calso.dojoreservation.domain.model.PhysicalExercise;
@@ -79,6 +82,40 @@ class RequestAiProposalUseCaseTest {
         RegistrationResult result = useCaseWith(stub).requestFor("DOJO-01", "SES-001");
 
         assertRejectedWithNothingStored(result, RejectionReason.AI_SERVICE_UNAVAILABLE);
+    }
+
+    // BDD-13d y BDD-13e: un combinado desequilibrado se rechaza y no se registra
+    @ParameterizedTest(name = "{0}: técnico {1} / físico {2}")
+    @CsvSource({"BDD-13d, 11, 19", "BDD-13e, 19, 11"})
+    void testGivenUnbalancedCombinedWhenRequestedThenRejectedWithCombinedExerciseUnbalanced(
+            String example, int technicalMinutes, int physicalMinutes) {
+        RegistrationResult result = useCaseWith(combinedOf(technicalMinutes, physicalMinutes))
+                .requestFor("DOJO-01", "SES-001");
+
+        assertRejectedWithNothingStored(result, RejectionReason.COMBINED_EXERCISE_UNBALANCED);
+    }
+
+    // BDD-13a, 13b y 13c: los límites incluidos se aceptan y quedan vinculados a SES-001
+    @ParameterizedTest(name = "{0}: técnico {1} / físico {2}")
+    @CsvSource({"BDD-13a, 15, 15", "BDD-13b, 12, 18", "BDD-13c, 18, 12"})
+    void testGivenBalancedCombinedAtTheLimitsWhenRequestedThenAcceptedAndLinkedToSes001(
+            String example, int technicalMinutes, int physicalMinutes) {
+        RegistrationResult result = useCaseWith(combinedOf(technicalMinutes, physicalMinutes))
+                .requestFor("DOJO-01", "SES-001");
+
+        TrainingProposal stored = proposals.findById("PROP-IA-010").orElseThrow();
+        assertAll(
+                () -> assertTrue(result.isAccepted()),
+                () -> assertEquals("SES-001", stored.sessionId()),
+                () -> assertEquals(30, stored.durationMinutes()));
+    }
+
+    /** Stub del proveedor con el JSON de referencia de BDD-13 ya traducido: un combinado de 30 minutos. */
+    private static AiProposalProvider combinedOf(int technicalMinutes, int physicalMinutes) {
+        CombinedExercise combined = new CombinedExercise("Basic mixed training",
+                new TechnicalExercise("BO basics", technicalMinutes, Set.of(new Weapon("BO"))),
+                new PhysicalExercise("Mobility", physicalMinutes, Intensity.LOW));
+        return (dojoId, sessionId) -> new ProposalDraft("PROP-IA-010", 30, List.of(combined));
     }
 
     private void assertRejectedWithNothingStored(RegistrationResult result, RejectionReason reason) {
