@@ -3,6 +3,7 @@ package es.um.calso.dojoreservation.domain.model;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * Propuesta de entrenamiento para una sesión ya programada.
@@ -38,34 +39,33 @@ public record TrainingProposal(String id, String dojoId, String sessionId, int d
     }
 
     /**
-     * Comprueba una propuesta detallada contra su sesión de destino y las armas de su dojo:
-     * primero las reglas de duración global y después las de su lista de ejercicios.
+     * Comprueba una propuesta detallada contra su sesión de destino y las armas de su dojo.
+     * La cadena sigue literalmente el orden acordado (CA-02.1c, CA-03.3): duración global,
+     * lista no vacía, duración de cada ejercicio, suma, equilibrio, intensidad y armas.
+     * Solo se comunica el primer incumplimiento.
      *
      * @return el primer motivo de rechazo, o vacío si la propuesta es admisible
      */
     public Optional<RejectionReason> detailedRejectionReasonFor(TrainingSession session, Set<Weapon> availableWeapons) {
-        Optional<RejectionReason> durationReason = rejectionReasonFor(session);
-        if (durationReason.isPresent()) {
-            return durationReason;
-        }
-        if (exercises.isEmpty()) {
-            return Optional.of(RejectionReason.EXERCISES_REQUIRED);
-        }
-        if (exercises.stream().anyMatch(exercise -> !exercise.hasPositiveDuration())) {
-            return Optional.of(RejectionReason.INVALID_EXERCISE_DURATION);
-        }
-        if (exercises.stream().mapToInt(Exercise::durationMinutes).sum() != durationMinutes) {
-            return Optional.of(RejectionReason.EXERCISE_DURATION_MISMATCH);
-        }
-        if (exercises.stream().anyMatch(exercise -> !exercise.isBalanced())) {
-            return Optional.of(RejectionReason.COMBINED_EXERCISE_UNBALANCED);
-        }
-        if (exercises.stream().anyMatch(exercise -> !exercise.isIntensityAllowedFor(session.level()))) {
-            return Optional.of(RejectionReason.INTENSITY_NOT_ALLOWED);
-        }
-        if (exercises.stream().anyMatch(exercise -> !exercise.areRequiredWeaponsAvailableIn(availableWeapons))) {
-            return Optional.of(RejectionReason.REQUIRED_WEAPON_UNAVAILABLE);
-        }
-        return Optional.empty();
+        return rejectionReasonFor(session)
+                .or(() -> exercises.isEmpty() ? Optional.of(RejectionReason.EXERCISES_REQUIRED) : Optional.empty())
+                .or(() -> firstViolation(Exercise::hasPositiveDuration, RejectionReason.INVALID_EXERCISE_DURATION))
+                .or(() -> totalExerciseMinutes() == durationMinutes
+                        ? Optional.empty()
+                        : Optional.of(RejectionReason.EXERCISE_DURATION_MISMATCH))
+                .or(() -> firstViolation(Exercise::isBalanced, RejectionReason.COMBINED_EXERCISE_UNBALANCED))
+                .or(() -> firstViolation(exercise -> exercise.isIntensityAllowedFor(session.level()),
+                        RejectionReason.INTENSITY_NOT_ALLOWED))
+                .or(() -> firstViolation(exercise -> exercise.areRequiredWeaponsAvailableIn(availableWeapons),
+                        RejectionReason.REQUIRED_WEAPON_UNAVAILABLE));
+    }
+
+    /** Devuelve el motivo si algún ejercicio incumple la regla; cada tipo de ejercicio decide cómo cumplirla. */
+    private Optional<RejectionReason> firstViolation(Predicate<Exercise> rule, RejectionReason reason) {
+        return exercises.stream().allMatch(rule) ? Optional.empty() : Optional.of(reason);
+    }
+
+    private int totalExerciseMinutes() {
+        return exercises.stream().mapToInt(Exercise::durationMinutes).sum();
     }
 }
