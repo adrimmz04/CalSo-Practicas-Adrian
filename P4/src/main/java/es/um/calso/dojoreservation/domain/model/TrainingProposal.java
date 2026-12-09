@@ -51,7 +51,7 @@ public record TrainingProposal(String id, String dojoId, String sessionId, int d
         if (exercises.isEmpty()) {
             return Optional.of(RejectionReason.EXERCISES_REQUIRED);
         }
-        if (exercises.stream().anyMatch(exercise -> exercise.durationMinutes() <= 0)) {
+        if (exercises.stream().anyMatch(exercise -> !exercise.hasPositiveDuration())) {
             return Optional.of(RejectionReason.INVALID_EXERCISE_DURATION);
         }
         if (exercises.stream().mapToInt(Exercise::durationMinutes).sum() != durationMinutes) {

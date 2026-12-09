@@ -21,6 +21,12 @@ public record CombinedExercise(String description, TechnicalExercise technical, 
         return technical.durationMinutes() + physical.durationMinutes();
     }
 
+    /** Las dos partes deben durar más de 0 minutos, no solo su suma (CA-03.4). */
+    @Override
+    public boolean hasPositiveDuration() {
+        return technical.hasPositiveDuration() && physical.hasPositiveDuration();
+    }
+
     /**
      * Equilibrio propio del combinado (CA-03.5): cada parte ocupa al menos el 40 % y como máximo
      * el 60 % del ejercicio. Con enteros, sin redondeos: 5 * parte >= 2 * total para las dos partes.
