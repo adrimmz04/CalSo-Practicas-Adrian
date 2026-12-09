@@ -25,6 +25,7 @@ public record CombinedExercise(String description, TechnicalExercise technical, 
      * Equilibrio propio del combinado (CA-03.5): cada parte ocupa al menos el 40 % y como máximo
      * el 60 % del ejercicio. Con enteros, sin redondeos: 5 * parte >= 2 * total para las dos partes.
      */
+    @Override
     public boolean isBalanced() {
         int total = durationMinutes();
         return 5 * technical.durationMinutes() >= 2 * total && 5 * physical.durationMinutes() >= 2 * total;

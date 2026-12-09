@@ -13,6 +13,11 @@ public interface Exercise {
 
     int durationMinutes();
 
+    /** Equilibrio entre partes (CA-03.5). Por defecto no aplica: solo el combinado tiene partes. */
+    default boolean isBalanced() {
+        return true;
+    }
+
     /** Restricción de intensidad (CA-02.3). Por defecto no aplica. */
     default boolean isIntensityAllowedFor(TrainingLevel level) {
         return true;
