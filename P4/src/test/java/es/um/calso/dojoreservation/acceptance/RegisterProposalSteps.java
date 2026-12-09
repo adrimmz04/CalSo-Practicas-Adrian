@@ -15,6 +15,7 @@ import java.util.stream.Collectors;
 import es.um.calso.dojoreservation.application.RegisterTrainingProposalUseCase;
 import es.um.calso.dojoreservation.application.RequestAiProposalUseCase;
 import es.um.calso.dojoreservation.application.RegistrationResult;
+import es.um.calso.dojoreservation.domain.model.CombinedExercise;
 import es.um.calso.dojoreservation.domain.model.Dojo;
 import es.um.calso.dojoreservation.domain.model.Exercise;
 import es.um.calso.dojoreservation.domain.model.Intensity;
@@ -179,6 +180,9 @@ public class RegisterProposalSteps {
     }
 
     private static String typeOf(Exercise exercise) {
+        if (exercise instanceof CombinedExercise) {
+            return "COMBINED";
+        }
         return exercise instanceof TechnicalExercise ? "TECHNICAL" : "PHYSICAL";
     }
 }
