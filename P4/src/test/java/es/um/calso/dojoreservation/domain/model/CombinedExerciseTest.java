@@ -1,0 +1,51 @@
+package es.um.calso.dojoreservation.domain.model;
+
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.Set;
+
+import org.junit.jupiter.api.Test;
+
+/**
+ * Pruebas de clase de CombinedExercise (CA-03.4): un ejercicio formado por una parte técnica
+ * y otra física, cuya duración es la suma de ambas y que cumple las reglas de cada parte.
+ */
+class CombinedExerciseTest {
+
+    private static final Weapon BO = new Weapon("BO");
+
+    private static CombinedExercise combined(Set<Weapon> requiredWeapons, Intensity intensity) {
+        return new CombinedExercise("Basic mixed training",
+                new TechnicalExercise("BO basics", 15, requiredWeapons),
+                new PhysicalExercise("Mobility", 15, intensity));
+    }
+
+    // BDD-10
+    @Test
+    void testGivenTechnicalOf15AndPhysicalOf15WhenAskDurationThenIs30() {
+        assertEquals(30, combined(Set.of(BO), Intensity.LOW).durationMinutes());
+    }
+
+    // BDD-11
+    @Test
+    void testGivenTechnicalPartRequiringNunchakuWhenDojoHasOnlyBoThenWeaponsAreNotAvailable() {
+        Exercise exercise = combined(Set.of(new Weapon("NUNCHAKU")), Intensity.LOW);
+
+        assertAll(
+                () -> assertFalse(exercise.areRequiredWeaponsAvailableIn(Set.of(BO))),
+                () -> assertTrue(combined(Set.of(BO), Intensity.LOW).areRequiredWeaponsAvailableIn(Set.of(BO))));
+    }
+
+    // BDD-12
+    @Test
+    void testGivenPhysicalPartHighWhenBeginnerSessionThenIntensityIsNotAllowed() {
+        Exercise exercise = combined(Set.of(BO), Intensity.HIGH);
+
+        assertAll(
+                () -> assertFalse(exercise.isIntensityAllowedFor(TrainingLevel.BEGINNER)),
+                () -> assertTrue(exercise.isIntensityAllowedFor(TrainingLevel.ADVANCED)));
+    }
+}
