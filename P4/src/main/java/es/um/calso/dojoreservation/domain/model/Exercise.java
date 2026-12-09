@@ -13,6 +13,16 @@ public interface Exercise {
 
     int durationMinutes();
 
+    /** Duración individual válida (CA-02.1 y CA-03.4): más de 0 minutos. */
+    default boolean hasPositiveDuration() {
+        return durationMinutes() > 0;
+    }
+
+    /** Equilibrio entre partes (CA-03.5). Por defecto no aplica: solo el combinado tiene partes. */
+    default boolean isBalanced() {
+        return true;
+    }
+
     /** Restricción de intensidad (CA-02.3). Por defecto no aplica. */
     default boolean isIntensityAllowedFor(TrainingLevel level) {
         return true;

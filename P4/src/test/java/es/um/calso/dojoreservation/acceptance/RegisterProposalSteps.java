@@ -13,7 +13,9 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import es.um.calso.dojoreservation.application.RegisterTrainingProposalUseCase;
+import es.um.calso.dojoreservation.application.RequestAiProposalUseCase;
 import es.um.calso.dojoreservation.application.RegistrationResult;
+import es.um.calso.dojoreservation.domain.model.CombinedExercise;
 import es.um.calso.dojoreservation.domain.model.Dojo;
 import es.um.calso.dojoreservation.domain.model.Exercise;
 import es.um.calso.dojoreservation.domain.model.Intensity;
@@ -24,6 +26,7 @@ import es.um.calso.dojoreservation.domain.model.TrainingProposal;
 import es.um.calso.dojoreservation.domain.model.TrainingSession;
 import es.um.calso.dojoreservation.domain.model.Weapon;
 import es.um.calso.dojoreservation.domain.port.DojoRepository;
+import es.um.calso.dojoreservation.infrastructure.ai.JsonAiProposalProvider;
 import es.um.calso.dojoreservation.infrastructure.persistence.InMemoryDojoRepository;
 import es.um.calso.dojoreservation.infrastructure.persistence.InMemoryTrainingProposalRepository;
 import io.cucumber.datatable.DataTable;
@@ -32,7 +35,7 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 
 /**
- * Pasos de aceptación de HU-01 y HU-02. Solo traducen el escenario a llamadas al caso de uso
+ * Pasos de aceptación de HU-01, HU-02 y HU-03. Solo traducen el escenario a llamadas al caso de uso
  * y comprueban el resultado; no contienen reglas de negocio.
  * Cucumber crea una instancia nueva por escenario, así que cada escenario parte de un
  * repositorio de propuestas vacío.
@@ -42,6 +45,11 @@ public class RegisterProposalSteps {
     private final DojoRepository dojos = new InMemoryDojoRepository();
     private final InMemoryTrainingProposalRepository proposals = new InMemoryTrainingProposalRepository();
     private final RegisterTrainingProposalUseCase useCase = new RegisterTrainingProposalUseCase(dojos, proposals);
+    /** Respuesta literal que el stub del proveedor de IA devuelve en el escenario (HU-03). */
+    private String aiResponse;
+    /** HU-03: adaptador JSON real alimentado por un stub que devuelve la respuesta literal del escenario. */
+    private final RequestAiProposalUseCase aiUseCase =
+            new RequestAiProposalUseCase(new JsonAiProposalProvider((dojoId, sessionId) -> aiResponse), useCase);
 
     private String selectedDojoId;
     private RegistrationResult result;
@@ -132,6 +140,24 @@ public class RegisterProposalSteps {
         assertEquals(expected, stored);
     }
 
+    // HU-03: propuestas sugeridas por un asistente de IA
+
+    @Given("the AI provider responds with:")
+    public void theAiProviderRespondsWith(String response) {
+        aiResponse = response;
+    }
+
+    @When("the sensei requests an AI proposal for session {string}")
+    public void theSenseiRequestsAnAiProposalForSession(String sessionId) {
+        result = aiUseCase.requestFor(selectedDojoId, sessionId);
+    }
+
+    @Then("no proposal is registered for session {string}")
+    public void noProposalIsRegisteredForSession(String sessionId) {
+        assertTrue(proposals.findBySession(selectedDojoId, sessionId).isEmpty(),
+                "Session " + sessionId + " must have no registered proposals");
+    }
+
     private Dojo catalogDojo(String dojoId) {
         return dojos.findById(dojoId).orElseThrow();
     }
@@ -154,6 +180,9 @@ public class RegisterProposalSteps {
     }
 
     private static String typeOf(Exercise exercise) {
+        if (exercise instanceof CombinedExercise) {
+            return "COMBINED";
+        }
         return exercise instanceof TechnicalExercise ? "TECHNICAL" : "PHYSICAL";
     }
 }

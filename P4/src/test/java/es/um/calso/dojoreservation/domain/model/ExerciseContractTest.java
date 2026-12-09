@@ -37,6 +37,15 @@ abstract class ExerciseContractTest {
     }
 
     @Test
+    void testGivenAdmissibleExerciseWhenCheckStructureThenHasPositiveDurationAndIsBalanced() {
+        Exercise exercise = admissibleExercise();
+
+        assertAll(
+                () -> assertTrue(exercise.hasPositiveDuration()),
+                () -> assertTrue(exercise.isBalanced()));
+    }
+
+    @Test
     void testGivenAnyExerciseAsOnlyContentWhenProposalIsEvaluatedThenTheProposalAcceptsIt() {
         TrainingProposal proposal = new TrainingProposal("PROP-C", "DOJO-X", "SES-X", 30,
                 List.of(admissibleExercise()));
