@@ -160,3 +160,30 @@ Feature: Request and evaluate training proposals suggested by an AI assistant
     When the sensei requests an AI proposal for session "SES-001"
     Then the proposal is rejected with reason "INTENSITY_NOT_ALLOWED"
     And proposal "PROP-IA-010" is not registered for session "SES-001"
+
+  Scenario: BDD-13d - Reject a combined exercise whose technical part is below 40 percent of its time
+    Given the AI provider responds with:
+      """
+      {
+        "proposalId": "PROP-IA-010",
+        "durationMinutes": 30,
+        "exercises": [{
+          "type": "COMBINED",
+          "description": "Basic mixed training",
+          "durationMinutes": 30,
+          "technical": {
+            "description": "BO basics",
+            "durationMinutes": 11,
+            "requiredWeapons": ["BO"]
+          },
+          "physical": {
+            "description": "Mobility",
+            "durationMinutes": 19,
+            "intensity": "LOW"
+          }
+        }]
+      }
+      """
+    When the sensei requests an AI proposal for session "SES-001"
+    Then the proposal is rejected with reason "COMBINED_EXERCISE_UNBALANCED"
+    And proposal "PROP-IA-010" is not registered for session "SES-001"
