@@ -8,14 +8,14 @@
 |---|---|
 | Integrantes | Adrián Martínez Zamora ([@adrimmz04](https://github.com/adrimmz04)). Entrega individual |
 | Repositorio | https://github.com/adrimmz04/CalSo-Practicas-Adrian |
-| Rama de integración / commit final | `main` / *pendiente* |
+| Rama de integración / commit final | `main` / código final [`d1aa412`](https://github.com/adrimmz04/CalSo-Practicas-Adrian/commit/d1aa412) (merge del PR #3). Esta entrega añade además un commit solo de documentación (`P4 - `) |
 | Ruta de proyecto Maven | [`P4/`](.) (`mvn -f P4/pom.xml clean verify` desde la raíz del repositorio) |
-| Fecha y versión de entrega | *pendiente* |
-| Resultados de ejecución final | Local (Eclipse, `clean verify`) en [`ce19d38`](https://github.com/adrimmz04/CalSo-Practicas-Adrian/commit/ce19d38440777cf625d380014a4633bc97fc08e9): **147 pruebas, 0 fallos, 0 errores** (126 JUnit + 21 escenarios Cucumber, `126 Steps (126 passed)`). Ejecución en Actions *pendiente* |
-| Workflow GitHub Actions | [`.github/workflows/p4-ci-sonar.yml`](../.github/workflows/p4-ci-sonar.yml) · ejecución final *pendiente* |
-| SonarQube / Quality Gate CalSo | *pendiente* |
+| Fecha y versión de entrega | 14 de diciembre de 2026 · estado de `main` tras el PR #3 y el cierre documental |
+| Resultados de ejecución final | Local (Eclipse, `clean verify`) en [`ce19d38`](https://github.com/adrimmz04/CalSo-Practicas-Adrian/commit/ce19d38440777cf625d380014a4633bc97fc08e9): **147 pruebas, 0 fallos, 0 errores** (126 JUnit + 21 escenarios Cucumber, `126 Steps (126 passed)`). En Actions ([ejecución #9](https://github.com/adrimmz04/CalSo-Practicas-Adrian/actions/runs/49353244875), `main` en `d1aa412`): éxito, con el mismo resultado de pruebas |
+| Workflow GitHub Actions | [`.github/workflows/p4-ci-sonar.yml`](../.github/workflows/p4-ci-sonar.yml) · ejecución final: [#9](https://github.com/adrimmz04/CalSo-Practicas-Adrian/actions/runs/49353244875) |
+| SonarQube / Quality Gate CalSo | Proyecto [`calso-p4-amz`](https://sast.inf.um.es/dashboard?id=calso-p4-amz): Quality Gate **OK** con el gate por defecto «Sonar way»; la asignación de `CalSo-Practicas-QG` está solicitada al profesorado (ver apartado 8) |
 
-**Resumen de lo entregado:** las dos etapas están completas. Etapa 1: HU-01 (siete escenarios, PR #1) y HU-02 (seis escenarios BDD-04, 05 y 05a–d, PR #2), con relevo en [`048befa`](https://github.com/adrimmz04/CalSo-Practicas-Adrian/commit/048befafe4342e7570c37641ac4746a622d9a897). Etapa 2: HU-03 con los ocho escenarios obligatorios (BDD-06 a 12 y 13d) en la rama `p4-hu03`, último commit de código [`ce19d38`](https://github.com/adrimmz04/CalSo-Practicas-Adrian/commit/ce19d38440777cf625d380014a4633bc97fc08e9); los límites de equilibrio BDD-13a, b, c y e están en JUnit. La regresión da **147 pruebas en GREEN** (126 JUnit y 21 escenarios Cucumber). Quedan el análisis de calidad (apartado 8) y el vídeo.
+**Resumen de lo entregado:** las dos etapas están completas. Etapa 1: HU-01 (siete escenarios, PR #1) y HU-02 (seis escenarios BDD-04, 05 y 05a–d, PR #2), con relevo en [`048befa`](https://github.com/adrimmz04/CalSo-Practicas-Adrian/commit/048befafe4342e7570c37641ac4746a622d9a897). Etapa 2: HU-03 con los ocho escenarios obligatorios (BDD-06 a 12 y 13d) en la rama `p4-hu03`, último commit de código [`ce19d38`](https://github.com/adrimmz04/CalSo-Practicas-Adrian/commit/ce19d38440777cf625d380014a4633bc97fc08e9); los límites de equilibrio BDD-13a, b, c y e están en JUnit. La regresión da **147 pruebas en GREEN** (126 JUnit y 21 escenarios Cucumber). El análisis de calidad final está en el apartado 8 y el vídeo individual se enlaza en el apartado 5.
 
 **Uso de herramientas de IA:** el enunciado permite usar asistentes de IA como ayuda. Se ha utilizado Claude (IA de Anthropic) para proponer el código de las pruebas y de producción de cada paso del ciclo ATDD/TDD, siguiendo el contrato de aceptación y el laboratorio. Cada paso se ha aplicado por separado, se ha ejecutado en Eclipse o Maven, se ha observado su resultado real (`undefined`, `pending`, RED o GREEN) y solo entonces se ha hecho el commit con el mensaje de la convención. El autor ha revisado el código y es responsable de explicarlo.
 
@@ -189,20 +189,20 @@ Entrega individual: la misma persona recorre las dos etapas. Se audita el escena
 
 - **HU, escenario y regla:** HU-03, BDD-13d. Un combinado de 30 minutos con parte técnica de 11 y física de 19 se rechaza con `COMBINED_EXERCISE_UNBALANCED` y no se registra, porque la parte técnica no llega al 40 % (CA-03.5: `5 * parte >= 2 * total`).
 - **Por qué es intermedio y significativo:** no es el primer escenario de HU-03 ni una variante que ya pasara. Exige una regla nueva (equilibrio), un motivo nuevo, un método nuevo en el contrato `Exercise`, su posición en el orden de validación y, al final, una refactorización de ese orden.
-- **Vídeo individual:** *pendiente*.
+- **Vídeo individual:** **pendiente de subir**; el enlace se añadirá en este punto antes del 18/12/2026.
 - **Rama, PR y revisión:** rama `p4-hu03`, PR final a `main` con *merge commit*; revisión propia (entrega individual).
 
 | Hito | Commit/URL permanente | Test o archivo | Ejecución y resultado observable | Minuto del vídeo |
 |---|---|---|---|---|
-| ATDD-TEST: feature + Cucumber inicial | [`0dac2a6`](https://github.com/adrimmz04/CalSo-Practicas-Adrian/commit/0dac2a6e4af1a50524ff87ac38bfe1fa9df3bc75) | `hu03-ai-proposals.feature`, [línea 164](src/test/resources/features/hu03-ai-proposals.feature#L164) | **Fallo real** del escenario, no `undefined` ni `pending` (sus pasos ya existían): `21 Scenarios (1 failed, 20 passed)`, `Multiple Failures (2 failures)` porque la propuesta 11/19 se aceptaba y se guardaba | *pendiente* |
-| TDD-TEST: primer JUnit RED | [`aeed2c3`](https://github.com/adrimmz04/CalSo-Practicas-Adrian/commit/aeed2c37e48b8303e9f9eb22eda9bed8d24a1a0f) | `CombinedExerciseTest.testGivenComponentMinutesWhenCheckBalanceThenEachPartMustTakeBetween40And60Percent` (5 filas, BDD-13a–e) | **RED de compilación**: `cannot find symbol ... isBalanced()` | *pendiente* |
-| TDD-FEAT: GREEN mínimo | [`416fa29`](https://github.com/adrimmz04/CalSo-Practicas-Adrian/commit/416fa2909b45f500720a0ba8cc682590069a84ed) | `CombinedExercise.isBalanced()` | Las 5 filas GREEN; 129 pruebas. BDD-13d sigue en rojo: la regla existe, pero la propuesta aún no la usa | *pendiente* |
-| TDD-TEST / TDD-FEAT: segundo microciclo | [`a762de4`](https://github.com/adrimmz04/CalSo-Practicas-Adrian/commit/a762de487d82f8b3ea54cc9133f680f38f85a086) → [`e23beda`](https://github.com/adrimmz04/CalSo-Practicas-Adrian/commit/e23bedade88455a166db386144b1e8fc40a770c4) | `RequestAiProposalUseCaseTest` (11/19 y 19/11 rechazadas sin registro; 15/15, 12/18 y 18/12 aceptadas y vinculadas a SES-001) | RED de compilación (falta `COMBINED_EXERCISE_UNBALANCED`) → GREEN: `Exercise.isBalanced()` por defecto y comprobación después de la suma; `21 Scenarios (21 passed)`, 134 pruebas | *pendiente* |
-| TDD-TEST / TDD-FEAT: tercer microciclo | [`930c4c9`](https://github.com/adrimmz04/CalSo-Practicas-Adrian/commit/930c4c9bb810aab2dd6afcfac1b91871f96d57c3) → [`d72811d`](https://github.com/adrimmz04/CalSo-Practicas-Adrian/commit/d72811d26660a9af193c4cf0d76087b8c6a56005) | `TrainingProposalTest` (orden y partes no positivas) | **RED de aserción**: con una parte de 0 minutos salía `COMBINED_EXERCISE_UNBALANCED` en vez de `INVALID_EXERCISE_DURATION` → GREEN con `hasPositiveDuration()` polimórfico; 139 pruebas | *pendiente* |
-| TDD-REFACTOR | [`b649409`](https://github.com/adrimmz04/CalSo-Practicas-Adrian/commit/b649409ea7a3c5bc328dbaf8e1a5147925095e8b) | `TrainingProposal.detailedRejectionReasonFor` | Cadena `Optional.or(...)` en el orden acordado y un único `firstViolation`; 139 pruebas GREEN antes y después | *pendiente* |
-| Pruebas de clase, contrato, colaboración | [`4453b7d`](https://github.com/adrimmz04/CalSo-Practicas-Adrian/commit/4453b7df378179bea54b9cd25018cd7b2ea05aa9), [`ce19d38`](https://github.com/adrimmz04/CalSo-Practicas-Adrian/commit/ce19d38440777cf625d380014a4633bc97fc08e9) | `CombinedExerciseTest extends ExerciseContractTest`; `RequestAiProposalCollaborationTest` (Mockito) | El combinado cumple el contrato de `Exercise` (duración, restricciones, estructura); el proveedor se consulta una vez para DOJO-01/SES-001 y la propuesta se guarda con ese destino; 147 pruebas | *pendiente* |
-| ATDD-FEAT: Cucumber final y regresión | [`e23beda`](https://github.com/adrimmz04/CalSo-Practicas-Adrian/commit/e23bedade88455a166db386144b1e8fc40a770c4) (escenario GREEN) y [`ce19d38`](https://github.com/adrimmz04/CalSo-Practicas-Adrian/commit/ce19d38440777cf625d380014a4633bc97fc08e9) (regresión final) | Toda la suite | Sin `ATDD-FEAT` propio: los `Then` («rejected with reason», «is not registered for session») ya comprobaban el resultado real. Final: `21 Scenarios (21 passed)`, `126 Steps (126 passed)`, **147 pruebas** | *pendiente* |
-| CI final | *pendiente* | `.github/workflows/p4-ci-sonar.yml` | *pendiente* | *pendiente* |
+| ATDD-TEST: feature + Cucumber inicial | [`0dac2a6`](https://github.com/adrimmz04/CalSo-Practicas-Adrian/commit/0dac2a6e4af1a50524ff87ac38bfe1fa9df3bc75) | `hu03-ai-proposals.feature`, [línea 164](src/test/resources/features/hu03-ai-proposals.feature#L164) | **Fallo real** del escenario, no `undefined` ni `pending` (sus pasos ya existían): `21 Scenarios (1 failed, 20 passed)`, `Multiple Failures (2 failures)` porque la propuesta 11/19 se aceptaba y se guardaba | pendiente |
+| TDD-TEST: primer JUnit RED | [`aeed2c3`](https://github.com/adrimmz04/CalSo-Practicas-Adrian/commit/aeed2c37e48b8303e9f9eb22eda9bed8d24a1a0f) | `CombinedExerciseTest.testGivenComponentMinutesWhenCheckBalanceThenEachPartMustTakeBetween40And60Percent` (5 filas, BDD-13a–e) | **RED de compilación**: `cannot find symbol ... isBalanced()` | pendiente |
+| TDD-FEAT: GREEN mínimo | [`416fa29`](https://github.com/adrimmz04/CalSo-Practicas-Adrian/commit/416fa2909b45f500720a0ba8cc682590069a84ed) | `CombinedExercise.isBalanced()` | Las 5 filas GREEN; 129 pruebas. BDD-13d sigue en rojo: la regla existe, pero la propuesta aún no la usa | pendiente |
+| TDD-TEST / TDD-FEAT: segundo microciclo | [`a762de4`](https://github.com/adrimmz04/CalSo-Practicas-Adrian/commit/a762de487d82f8b3ea54cc9133f680f38f85a086) → [`e23beda`](https://github.com/adrimmz04/CalSo-Practicas-Adrian/commit/e23bedade88455a166db386144b1e8fc40a770c4) | `RequestAiProposalUseCaseTest` (11/19 y 19/11 rechazadas sin registro; 15/15, 12/18 y 18/12 aceptadas y vinculadas a SES-001) | RED de compilación (falta `COMBINED_EXERCISE_UNBALANCED`) → GREEN: `Exercise.isBalanced()` por defecto y comprobación después de la suma; `21 Scenarios (21 passed)`, 134 pruebas | pendiente |
+| TDD-TEST / TDD-FEAT: tercer microciclo | [`930c4c9`](https://github.com/adrimmz04/CalSo-Practicas-Adrian/commit/930c4c9bb810aab2dd6afcfac1b91871f96d57c3) → [`d72811d`](https://github.com/adrimmz04/CalSo-Practicas-Adrian/commit/d72811d26660a9af193c4cf0d76087b8c6a56005) | `TrainingProposalTest` (orden y partes no positivas) | **RED de aserción**: con una parte de 0 minutos salía `COMBINED_EXERCISE_UNBALANCED` en vez de `INVALID_EXERCISE_DURATION` → GREEN con `hasPositiveDuration()` polimórfico; 139 pruebas | pendiente |
+| TDD-REFACTOR | [`b649409`](https://github.com/adrimmz04/CalSo-Practicas-Adrian/commit/b649409ea7a3c5bc328dbaf8e1a5147925095e8b) | `TrainingProposal.detailedRejectionReasonFor` | Cadena `Optional.or(...)` en el orden acordado y un único `firstViolation`; 139 pruebas GREEN antes y después | pendiente |
+| Pruebas de clase, contrato, colaboración | [`4453b7d`](https://github.com/adrimmz04/CalSo-Practicas-Adrian/commit/4453b7df378179bea54b9cd25018cd7b2ea05aa9), [`ce19d38`](https://github.com/adrimmz04/CalSo-Practicas-Adrian/commit/ce19d38440777cf625d380014a4633bc97fc08e9) | `CombinedExerciseTest extends ExerciseContractTest`; `RequestAiProposalCollaborationTest` (Mockito) | El combinado cumple el contrato de `Exercise` (duración, restricciones, estructura); el proveedor se consulta una vez para DOJO-01/SES-001 y la propuesta se guarda con ese destino; 147 pruebas | pendiente |
+| ATDD-FEAT: Cucumber final y regresión | [`e23beda`](https://github.com/adrimmz04/CalSo-Practicas-Adrian/commit/e23bedade88455a166db386144b1e8fc40a770c4) (escenario GREEN) y [`ce19d38`](https://github.com/adrimmz04/CalSo-Practicas-Adrian/commit/ce19d38440777cf625d380014a4633bc97fc08e9) (regresión final) | Toda la suite | Sin `ATDD-FEAT` propio: los `Then` («rejected with reason», «is not registered for session») ya comprobaban el resultado real. Final: `21 Scenarios (21 passed)`, `126 Steps (126 passed)`, **147 pruebas** | pendiente |
+| CI final | [`d1aa412`](https://github.com/adrimmz04/CalSo-Practicas-Adrian/commit/d1aa412) (`main`) | `.github/workflows/p4-ci-sonar.yml` | [Ejecución #9](https://github.com/adrimmz04/CalSo-Practicas-Adrian/actions/runs/49353244875): JUnit, Cucumber, JaCoCo y SonarQube en verde; 147 pruebas, 0 fallos; cobertura 95,3 % de instrucciones y Quality Gate OK | pendiente |
 
 **Qué hizo emerger el diseño:** el test parametrizado de los cinco ejemplos llevó la regla al propio `CombinedExercise`, que conoce sus dos partes, y no a la propuesta ni al caso de uso. Para que la propuesta la aplicara sin preguntar por el tipo, `Exercise` declaró `isBalanced()` con valor por defecto `true`, igual que las restricciones de HU-02. El tercer microciclo destapó que una parte de 0 minutos se clasificaba mal; la solución fue hacer polimórfica también la duración individual (`hasPositiveDuration()`). Con ya siete reglas, la refactorización convirtió la secuencia de `if` en una cadena que se lee en el orden del contrato. En las pruebas del caso de uso el proveedor de IA es un **stub** (una lambda que devuelve un `ProposalDraft`), porque lo que se comprueba es la decisión y el estado del repositorio, no la llamada; el **mock** se reserva para la prueba de colaboración. Ninguno de los dos demuestra que el JSON real se traduzca bien: eso lo prueba `JsonAiProposalProviderTest` con los textos literales.
 
@@ -240,7 +240,48 @@ mvn -f P4/pom.xml clean verify
 
 Desde Eclipse: *File > Import > Maven > Existing Maven Projects* sobre la carpeta `P4`; después *Run As > Maven build…* con *Goals* `clean verify`, o *Run As > JUnit Test* sobre `src/test/java`.
 
-*Resultados y análisis pendientes.*
+**Ejecución final en CI:** [ejecución #9](https://github.com/adrimmz04/CalSo-Practicas-Adrian/actions/runs/49353244875) del workflow sobre `d1aa412` (`main`, lanzada a mano el 14/12/2026), con sus dos jobs en verde: «JUnit, Cucumber y JaCoCo» y «SonarQube CalSo». Las ejecuciones #1 a #7 (un push o PR cada una) también terminaron en verde. La #8 falló en el job de SonarQube con «not authorized to analyze this project»: el `SONAR_TOKEN` que había era el de P2 y no autorizaba el proyecto nuevo. Se creó el proyecto `calso-p4-amz`, se generó un token de análisis propio de P4 y la #9 pasó. El token no está en el repositorio: es un secreto de Actions.
+
+**Pruebas:** 147 ejecutadas (126 JUnit + 21 escenarios Cucumber), 0 fallos, 0 errores, 0 omitidas, según los informes de Surefire de la ejecución (artefacto `p4-test-reports`).
+
+**Cobertura JaCoCo** (total del proyecto, informe `jacoco.csv` de ese artefacto):
+
+| Métrica | Cubierto | % |
+|---|---|---|
+| Instrucciones | 1191 / 1250 | 95,3 % |
+| Ramas | 78 / 93 | 83,9 % |
+| Líneas | 224 / 232 | 96,6 % |
+| Métodos | 86 / 89 | 96,6 % |
+
+18 de las 22 clases están al 100 % de líneas y ramas. Por paquete, `domain.model` tiene 93,4 % de ramas, `infrastructure.ai` 75 % y `application` 25 %, aunque este último solo tiene 8 ramas en total.
+
+**Análisis de lo no cubierto.** Las 15 ramas pendientes están en cuatro clases y ninguna toca las reglas de negocio de las historias de usuario:
+
+- `RegistrationResult` (6 ramas, 3 líneas): `equals`, `hashCode` y `toString`, que ningún test invoca. Explica el 25 % del paquete `application`, que es engañoso por tener solo 8 ramas.
+- `JsonAiProposalProvider` (5 ramas, 3 líneas): caminos de error ante una respuesta mal formada (la raíz no es un objeto JSON, `exercises` o `requiredWeapons` no son arrays).
+- `Dojo` (2 ramas): sesiones con el mismo id.
+- `TrainingSession` (2 ramas): id nulo o vacío.
+
+La cobertura mide qué código se ejecuta, no si las pruebas comprueban lo importante. Lo relevante de BDD-13d (el equilibrio 40/60) está cubierto con los cinco ejemplos de `CombinedExerciseTest` y el escenario de Cucumber. Lo no cubierto es validación defensiva y métodos auxiliares.
+
+**SonarQube** (proyecto `calso-p4-amz`, análisis del commit `d1aa412`): Quality Gate **OK**, 0 bugs, 0 vulnerabilidades, 0 *hotspots*, 15 *code smells*, cobertura 92,9 % (líneas 96,6 %, ramas 83,9 %), duplicación 0,0 %, ratings de fiabilidad, seguridad y mantenibilidad en A. La cobertura de línea y de rama coincide con la de JaCoCo.
+
+**Hallazgos de SonarQube y decisión:**
+
+| Regla | Nº | Dónde | Qué dice | Decisión |
+|---|---|---|---|---|
+| `java:S5778` | 12 | Tests (`DojoTest`, `MoneyTest`, `DiscountTest`, `DojoScheduledSessionTest`) | La lambda de `assertThrows` contiene más de una llamada que podría lanzar la excepción (por ejemplo `dojo.weapons().clear()` o `new Dojo(null, ..., Money.euros("40"), Set.of())`) | No se corrige. Es de estilo, no un fallo: cada test comprueba la excepción prevista. Se corregiría sacando esas llamadas a variables antes de la lambda |
+| `java:S1192` | 2 | `JsonAiProposalProvider` | Los literales `"durationMinutes"` y `"description"` se repiten 3 veces | No se corrige para no cambiar código tras la evidencia de commits. Es un refactor menor (constantes privadas) |
+| `java:S1135` | 1 | `RegisterTrainingProposalCollaborationTest`, línea 35 | «Complete the task associated to this TODO comment» | **Falso positivo**: el comentario no es un TODO, la regla casa con la palabra castellana «todo» de «con todo su contenido» |
+
+**Quality Gate del curso.** El proyecto se creó con el gate por defecto «Sonar way» y el alumno no tiene permisos de administración para asignar `CalSo-Practicas-QG`; se solicitó su asignación al profesorado el 14/12/2026. Mientras tanto, se contrastó a mano con las condiciones de `CalSo-Practicas-QG` leídas del servidor: cobertura total 92,9 % (mínimo 60 %), fiabilidad A (debe ser A), seguridad A (debe ser A), mantenibilidad A (mínimo B) y 0 incidencias bloqueantes. Las condiciones sobre código nuevo (cobertura, incidencias, *hotspots* y duplicación) no son evaluables en el primer análisis porque no hay una referencia anterior. Esta comprobación es manual y no sustituye al resultado oficial de SonarQube.
+
+**Incidencias, limitaciones y pendientes:**
+
+- El Quality Gate oficial `CalSo-Practicas-QG` está pendiente de asignación por el profesorado (ver arriba).
+- Los 15 *code smells* no se han corregido, por las razones de la tabla. La cobertura de ramas (83,9 %) queda por debajo de la de líneas porque faltan los caminos de error citados.
+- Las ejecuciones de Actions muestran avisos de obsolescencia de `actions/checkout@v4`, `actions/setup-java@v4` y de Node 20. No afectan al resultado.
+- El análisis de SonarQube solo se ejecuta al integrar en `main`, no en pull requests, porque estos no reciben secretos.
 
 ## 9. Evidencias y comprobación de entrega
 
@@ -249,5 +290,5 @@ Desde Eclipse: *File > Import > Maven > Existing Maven Projects* sobre la carpet
 - [x] Regresión final con pruebas JUnit y escenarios Cucumber reales; ningún `Then` vacío ni `pending` final (147 pruebas, 21 escenarios).
 - [x] Tres versiones UML fieles a commits históricos y decisiones justificadas.
 - [x] Documentación del uso de stubs, mocks y fakes y de las pruebas integradas.
-- [ ] CI, JaCoCo y SonarQube enlazados y analizados críticamente.
-- [ ] Incidencias, limitaciones y pendientes declarados.
+- [x] CI, JaCoCo y SonarQube enlazados y analizados críticamente.
+- [x] Incidencias, limitaciones y pendientes declarados.
